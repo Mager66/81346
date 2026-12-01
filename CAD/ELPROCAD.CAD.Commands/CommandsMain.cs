@@ -1,4 +1,6 @@
 ﻿using ELPROCAD.CAD.Commands.Analysis;
+using ELPROCAD.CAD.Commands.Insertion;
+using ELPROCAD.CAD.Commands.Utils;
 using ELPROCAD.CAD.Data;
 using ELPROCAD.CAD.Data.Analysis;
 using ELPROCAD.CAD.Data.CRUD.Classification;
@@ -6,9 +8,12 @@ using ELPROCAD.CAD.Data.Model.Tests;
 using ELPROCAD.CAD.Data.Provider;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.Analysis.TitleBlocks;
+using ELPROCAD.CAD.Library.AppModel.Names;
+using ELPROCAD.DataAccess.Repositories.PDSX;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
 using System.IO;
+using Teigha.DatabaseServices;
 using VistaDB;
 
 
@@ -16,6 +21,7 @@ using VistaDB;
 #if BRX_APP
 using AcAp = Bricscad.ApplicationServices;
 using AcDb = Teigha.DatabaseServices;
+using AcEd = Bricscad.EditorInput;
 using AcTrx = Teigha.Runtime;
 #endif
 
@@ -27,7 +33,9 @@ namespace ELPROCAD.CAD.Commands
 	public sealed class CommandsMain : AcTrx.IExtensionApplication
 	{
 		private static ServiceProvider? _serviceProvider;
+
 		const string projectDirectory = @"C:\LEA\81346\TestProject";
+		private const string WhiteboxBlockPath = @"C:\LEA\81346\CadBlocks\81346\Whitebox.dwg";
 
 
 		public void Initialize()
@@ -171,5 +179,74 @@ namespace ELPROCAD.CAD.Commands
 				.Editor.WriteMessage("\n" + result);
 		}
 
+		#region Inserts
+
+		[AcTrx.CommandMethod("ELP_INSERT_WHITEBOX", AcTrx.CommandFlags.Modal)]
+		public static void InsertWhitebox()
+		{
+			if (_serviceProvider == null)
+				throw new InvalidOperationException("Database access has not been initialized.");
+
+			var doc = AcAp.Application.DocumentManager.MdiActiveDocument;
+			if (doc == null)
+				return;
+
+			var project = _serviceProvider
+				.GetRequiredService<IPdsxRepository>()
+				.Project
+				.GetAll()
+				.SingleOrDefault();
+
+			var ed = doc.Editor;
+
+			if (project == null)
+			{
+				ed.WriteMessage("\nExactly one project is required.");
+				return;
+			}
+
+			var setting = _serviceProvider.GetRequiredService<IPdsxRepository>()
+				.ProjectSettings
+				.GetByKey(project.Id, KnownProjectSettingsKey.UseTitleBlockForParent);
+
+			if(bool.TryParse(setting?.Value, out var useTitleBlock)  && useTitleBlock)
+			{
+				ed.WriteMessage(
+					"\nWhitebox insertion is disabled because " +
+					"the title block provides the parent designation.");
+				return;
+			}
+
+			var prompt = new AcEd.PromptPointOptions("\nSpecify Whitebox insertion point: ");
+
+			var firstPoint = ed.GetPoint(new AcEd.PromptPointOptions("\nSpecify Whitebox upper-left corner: "));
+			if (firstPoint.Status != AcEd.PromptStatus.OK)
+				return;
+			
+			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath);
+
+			var anchorId = inserter.Insert(doc, firstPoint.Value);
+
+			var secondOptions = new AcEd.PromptPointOptions("\nSpecify Whitebox lower-right corner: ")
+			{
+				UseBasePoint = true,
+				BasePoint = firstPoint.Value
+			};
+
+			var secondPoint = ed.GetPoint(secondOptions);
+			if (secondPoint.Status != AcEd.PromptStatus.OK)
+				return;
+
+			var boxInserter = new BoxInserter();
+
+			var boundaryId = boxInserter.Insert(doc, anchorId, secondPoint.Value);
+
+			var groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId);
+
+
+			ed.WriteMessage($"\nWhitebox created and grouped as '{groupName}'.");
+		}
+
+		#endregion
 	}
 }

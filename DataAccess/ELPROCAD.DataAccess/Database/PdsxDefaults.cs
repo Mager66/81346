@@ -52,6 +52,9 @@ namespace ELPROCAD.DataAccess.Database
 				"TXT",
 				"Plain text document",
 				".txt");
+
+			BlockGroupDefaults.Initialize(uow);
+			BlockNameRuleDefaults.Initialize(uow);
 		}
 
 		private static void AddFileFormat(UnitOfWork uow, string id, string name, string description, string extension)

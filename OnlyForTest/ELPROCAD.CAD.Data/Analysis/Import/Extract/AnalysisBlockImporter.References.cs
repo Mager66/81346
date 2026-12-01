@@ -1,5 +1,6 @@
 ﻿using ELPROCAD.CAD.Library.Analysis.TitleBlocks;
 using ELPROCAD.CAD.Library.CadEntity;
+using ELPROCAD.DataAccess.Contracts.PDSX.BlockGroups;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,6 +56,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			var updated = 0;
 			var unchanged = 0;
 
+			var classifier = CreateBlockClassifier();
+
 			foreach (var link in _mdbx.CadSymbolLink.GetBySheetId(sheet.Id))
 			{
 				var reference = _mdbx.CadSymbolLink.GetReferenceContact(link.Id);
@@ -64,10 +67,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				{
 					var id = doc.Database.GetObjectId(false, new AcDb.Handle(link.BlockHandle), 0);
 					if (id.IsNull || !id.IsValid || id.IsErased)
-						throw new InvalidOperationException("The reference symbol is missing. Analyze the sheet again.");
-
-					if (EngineeringObjectLink.Read(doc.Database, id) != link.EngineeringObjectId)
-						throw new InvalidOperationException("The symbol's object GUID differs from the database. Analyze again.");
+						throw new InvalidOperationException("The reference symbol is missing. Analyze the sheet again.");				
 
 					using var tr = doc.Database.TransactionManager.StartTransaction();
 
@@ -107,8 +107,17 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 							"The reference symbol has no writable XREF attribute.");
 					}
 
-					if (TerminalImportRules.IsReferenceContact(definition.Name) !=
-						(reference != null))
+					var drawingObjectId = EngineeringObjectLink.Read(doc.Database, id);
+					if (drawingObjectId != link.EngineeringObjectId)
+						 throw new InvalidOperationException(
+							 $"Object GUID in drawing: {drawingObjectId?.ToString("D") ?? "<missing>"}. " +
+							 $"Object GUID in MDBX: {link.EngineeringObjectId:D}. Analyze this sheet again.");
+
+					var behavior = classifier.Resolve(definition.Name);
+
+					if ((behavior != AnalysisBehavior.EngineeringObject &&
+						 behavior != AnalysisBehavior.ContactReference) ||
+						(behavior == AnalysisBehavior.ContactReference) != (reference != null))
 					{
 						throw new InvalidOperationException(
 							"The symbol role has changed. Analyze again.");

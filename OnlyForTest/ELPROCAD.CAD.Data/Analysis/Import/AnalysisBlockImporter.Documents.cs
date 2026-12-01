@@ -40,6 +40,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 		private ImportContext CreateImportContext(AcAp.Document doc, SheetAnalysisData result)
 		{
+			var classifier = CreateBlockClassifier();
+
 			var projects = _pdsx.Project.GetAll();
 
 			if (projects.Count != 1)
@@ -57,7 +59,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var sheet = GetOrCreateSheet(document.Id, result.TitleBlock.SheetNo, result.TitleBlock.IsMultiSheet);
 
-			return new ImportContext(project.Id, document, sheet, locations);
+			return new ImportContext(project.Id, document, sheet, locations, classifier);
 		}
 
 		private IDocument GetOrCreateDocument(Guid projectId, string drawingPath)

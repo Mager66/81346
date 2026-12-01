@@ -8,6 +8,7 @@ using ELPROCAD.CAD.Library.CadEntity;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
+using ELPROCAD.DataAccess.Contracts.PDSX.BlockGroups;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using FluentValidation.Results;
@@ -50,6 +51,16 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 		private ImportBlock? ReadImportBlock(AcAp.Document doc, CadBlock block, ImportContext context)
 		{
+			var behavior = context.Classifier.Resolve(block.BlockName);
+
+			// Exclude non-object roles before reading object links or extracting Location data.
+			if (behavior != AnalysisBehavior.EngineeringObject &&
+				behavior != AnalysisBehavior.ContactReference &&
+				behavior != AnalysisBehavior.Unspecified)
+			{
+				return null;
+			}
+
 			var xdataId = EngineeringObjectLink.Read(doc.Database, block.ObjectId);
 			var registered = _mdbx.CadSymbolLink.GetByBlock(
 				context.Document.Id, block.ObjectId.Handle.Value);
@@ -67,12 +78,34 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			if (attribute == null && placement == null && !linkedId.HasValue)
 				return null;
 
+			if (behavior == AnalysisBehavior.Unspecified)
+			{
+				throw new InvalidOperationException(
+					$"Block '{block.BlockName}' has no configured analysis behavior. " +
+					"Configure its group or a block name rule before analyzing.");
+			}
+
 			var levels = ExtractLocationLevels(block.Attributes.Select(x => (x.Tag, (string?)x.Value)));
-			var item = new ImportBlock(block, attribute!, levels, isMember: false);
+			var item = new ImportBlock(
+				block,
+				attribute!,
+				levels,
+				isMember: false,
+				behavior: behavior);
+
+			//item.OriginalXDataId = xdataId;
+			//item.RegisteredLink = registered;
+			item.Terminals = ReadTerminalAttributes(block, item.IsReferenceContact);
+
+			// Clear an obsolete object ID before validating terminal ownership.
+			if(registered == null && xdataId.HasValue && _mdbx.EngineeringObject.GetById(xdataId.Value) == null)
+			{
+				EngineeringObjectLink.ClearExpected(doc.Database, block.ObjectId, xdataId.Value);
+				xdataId = null;
+			}
 
 			item.OriginalXDataId = xdataId;
 			item.RegisteredLink = registered;
-			item.Terminals = ReadTerminalAttributes(block);
 
 			item.LinkedObjectId = ResolveInitialObjectLink(item, registered, xdataId);
 			ReadOriginalLocation(item, context);

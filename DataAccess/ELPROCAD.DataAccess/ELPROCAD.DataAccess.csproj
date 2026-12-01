@@ -6,8 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Configurations>BRX_23;ARX25</Configurations>
-  </PropertyGroup>
- 
+  </PropertyGroup> 
 
   <PropertyGroup Condition="'$(Configuration)' == 'BRX_23'">
     <TargetFrameworks>net472</TargetFrameworks>
@@ -18,12 +17,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Defaults\BlockGroups.json" LogicalName="ELPROCAD.DataAccess.Defaults.BlockGroups.json" />
+    <EmbeddedResource Include="Defaults\BlockNameRules.json" LogicalName="ELPROCAD.DataAccess.Defaults.BlockNameRules.json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="FluentValidation" Version="11.12.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     <PackageReference Include="VistaDB.6" Version="6.3.2" />
 	<PackageReference Include="DevExpress.Xpo" Version="23.2.3" />
   </ItemGroup>
-
-  
 
 </Project>

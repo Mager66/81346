@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
+using ELPROCAD.DataAccess.Analysis.BlockNames;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
+using ELPROCAD.DataAccess.Contracts.PDSX.BlockGroups;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using FluentValidation.Results;
@@ -46,8 +48,10 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			internal Dictionary<AcDb.ObjectId, string> Designations { get; } = new();
 
+			internal IBlockNameClassifier Classifier { get; }
+
 			internal ImportContext(Guid projectId, IDocument document, ISheet sheet,
-				IReadOnlyDictionary<Guid, ILocation> locations)
+				IReadOnlyDictionary<Guid, ILocation> locations, IBlockNameClassifier classifier)
 			{
 				ProjectId = projectId;
 				Document = document;
@@ -55,6 +59,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				OriginalLocations = locations;
 				OriginalPaths = locations.Values.ToDictionary(location => location.Id,
 					location => ReadPath(location.Id, locations));
+				Classifier = classifier	?? throw new ArgumentNullException(nameof(classifier));
 			}
 
 			internal void Fail(AcDb.ObjectId blockId, string message)
@@ -72,19 +77,20 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 		private sealed class ImportBlock
 		{
-			internal ImportBlock(CadBlock block, CadAttribute attribute, string[] requestedLevels, bool isMember)
+			internal ImportBlock(CadBlock block, CadAttribute attribute, string[] requestedLevels, bool isMember, AnalysisBehavior behavior)
 			{
 				Block = block;
 				Attribute = attribute;
 				RequestedLevels = requestedLevels;
 				IsMember = isMember;
+				IsReferenceContact = behavior == AnalysisBehavior.ContactReference;
 			}
 
 			internal CadBlock Block { get; }
 
 			internal CadAttribute Attribute { get; }
 
-			internal bool IsReferenceContact => TerminalImportRules.IsReferenceContact(Block.BlockName);
+			internal bool IsReferenceContact { get; }
 
 			internal string[] RequestedLevels { get; }
 

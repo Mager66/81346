@@ -1,6 +1,9 @@
-﻿using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
+﻿using ELPROCAD.DataAccess.Repositories.PDSX.BlockGroups;
+using ELPROCAD.DataAccess.Repositories.PDSX.BlockNames;
+using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
 using ELPROCAD.DataAccess.Repositories.PDSX.Documents;
 using ELPROCAD.DataAccess.Repositories.PDSX.ProjectData;
+using ELPROCAD.DataAccess.Repositories.PDSX.Settings;
 
 namespace ELPROCAD.DataAccess.Repositories.PDSX
 {
@@ -20,5 +23,11 @@ namespace ELPROCAD.DataAccess.Repositories.PDSX
 		IOpeningProgramRepository OpeningProgram { get; }
 
 		IFileFormatProgramRepository FileFormatProgram { get; }
+
+		IBlockGroupRepository BlockGroup { get; }
+
+		IBlockNameRuleRepository BlockNameRule { get; }
+
+		IProjectSettingsRepository ProjectSettings { get; }
 	}
 }

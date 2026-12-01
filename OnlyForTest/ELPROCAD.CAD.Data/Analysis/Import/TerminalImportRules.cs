@@ -90,10 +90,6 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				}
 			return errors.AsReadOnly();
 		}
-
-		internal static bool IsReferenceContact(string blockName) =>
-			blockName.Length > 4 &&
-			(blockName[4] == 'I' || blockName[4] == 'i');
 	}
 }
 

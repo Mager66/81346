@@ -18,13 +18,14 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 	public sealed partial class AnalysisBlockImporter
 	{
 		/// <summary>Reads attribute values, including terminals without a wire or geometric definition.</summary>
-		private static IReadOnlyList<(string Tag, string Designation)> ReadTerminalAttributes(CadBlock block)
+		private static IReadOnlyList<(string Tag, string Designation)> ReadTerminalAttributes(CadBlock block, bool isReferenceContact)
 		{
 			if (block.Attributes == null)
 				throw new InvalidOperationException("Block attributes have not been loaded.");
 
-			return TerminalImportRules.Read(block.Attributes.Select(x => (x.Tag, x.Value)),
-				TerminalImportRules.IsReferenceContact(block.BlockName));
+			return TerminalImportRules.Read(
+				block.Attributes.Select(x => (x.Tag, x.Value)),
+				isReferenceContact);
 		}
 
 		/// <summary>Rejects terminal conflicts before any location or object changes are made.</summary>

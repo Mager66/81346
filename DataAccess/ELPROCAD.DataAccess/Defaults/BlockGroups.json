@@ -1,0 +1,2252 @@
+[
+  {
+    "EpcGroupId": "06b2efe9-5429-4dd6-a5e2-8c1a8d7dc75e",
+    "Code": "00",
+    "Name": "Miscellaneous I-blocks",
+    "NativeNames": {
+      "sv-SE": "Diverse I-Block"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b6f78e71-3a03-4541-a8f3-750723aa0a70",
+    "Code": "01",
+    "Name": "Miniature circuit breaker",
+    "NativeNames": {
+      "sv-SE": "Automatsäkring"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "63a4e95d-def5-437d-9a7f-70b8420c68ee",
+    "Code": "02",
+    "Name": "Battery",
+    "NativeNames": {
+      "sv-SE": "Batteri"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "60b83663-30c5-486b-b4bc-2205f526d659",
+    "Code": "03",
+    "Name": "Diode",
+    "NativeNames": {
+      "sv-SE": "Diod"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "d2a435db-89fd-456d-bb18-b95e71ee2cfe",
+    "Code": "04",
+    "Name": "Bridge rectifier",
+    "NativeNames": {
+      "sv-SE": "Diodbrygga"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3d5e1523-a98d-4c05-8d9e-e9800725f6e6",
+    "Code": "05",
+    "Name": "Power circuit breaker",
+    "NativeNames": {
+      "sv-SE": "Effektbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "2335ff10-6b51-4035-aa2a-9dc947dc8c5d",
+    "Code": "06",
+    "Name": "Single-phase motor",
+    "NativeNames": {
+      "sv-SE": "Enfasmotor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8add03e0-e1ec-46c3-8b53-7e3c05e2fc42",
+    "Code": "07",
+    "Name": "Field-effect transistor",
+    "NativeNames": {
+      "sv-SE": "Fälteffekttransistor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ef6f56c9-455b-4f35-bfd9-7885970e951f",
+    "Code": "08",
+    "Name": "Disconnector",
+    "NativeNames": {
+      "sv-SE": "Frånskiljare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "2ad22eee-2c4f-4661-99ad-40bbbec6b80b",
+    "Code": "09",
+    "Name": "Incandescent lamp",
+    "NativeNames": {
+      "sv-SE": "Glödljus"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "73ea8a60-90b4-45e6-8378-aaadaba7000f",
+    "Code": "0A",
+    "Name": "Screw-type fuse",
+    "NativeNames": {
+      "sv-SE": "Gängsäkring"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "bded8c73-b306-4826-811d-d03fe86eaf57",
+    "Code": "0B",
+    "Name": "Limit switch",
+    "NativeNames": {
+      "sv-SE": "Gränsläge"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c627bba3-9df7-4d41-983e-2876810ec452",
+    "Code": "0C",
+    "Name": "Main switch",
+    "NativeNames": {
+      "sv-SE": "Huvudbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4b8f3922-4a05-4da0-8dae-ee858e1a35a9",
+    "Code": "0D",
+    "Name": "Impulse relay",
+    "NativeNames": {
+      "sv-SE": "Impulsrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b046c457-1fdd-4a03-9de9-061b005faa79",
+    "Code": "0E",
+    "Name": "Capacitor",
+    "NativeNames": {
+      "sv-SE": "Kondensator"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0c88eb0c-b88e-44be-af48-c6d0f3dbbe9b",
+    "Code": "0F",
+    "Name": "Contact block",
+    "NativeNames": {
+      "sv-SE": "Kontaktblock"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e8583e9e-e9f3-4550-b88b-bfa7ca94e3ce",
+    "Code": "10",
+    "Name": "Contactor",
+    "NativeNames": {
+      "sv-SE": "Kontaktor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6c6e8369-1de7-497d-8886-82870a94094f",
+    "Code": "11",
+    "Name": "Contactor motor protection",
+    "NativeNames": {
+      "sv-SE": "Kontaktormotorskydd"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5e173eec-993b-476b-89b5-a15e46f0d213",
+    "Code": "12",
+    "Name": "Time switch",
+    "NativeNames": {
+      "sv-SE": "Kopplingsur"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "293361e8-da4d-43a9-b74e-a42122f27f49",
+    "Code": "13",
+    "Name": "Switch-disconnector, fuse switch-disconnector",
+    "NativeNames": {
+      "sv-SE": "Lastbrytare, Säkringslastbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "7bd14161-1dbe-485e-8e87-f4c80c80715a",
+    "Code": "14",
+    "Name": "Rectifier",
+    "NativeNames": {
+      "sv-SE": "Likriktare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6e38ee9a-c918-45d4-ae6d-509645e0f3f5",
+    "Code": "15",
+    "Name": "Light-sensitive relay",
+    "NativeNames": {
+      "sv-SE": "Ljusrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "825b8919-e897-4cc7-8cfa-9b05e6c0a5dc",
+    "Code": "16",
+    "Name": "Light-emitting diode",
+    "NativeNames": {
+      "sv-SE": "Lysdiod"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e1bd0f1f-9061-4a98-8ea3-c21443e3343e",
+    "Code": "17",
+    "Name": "Fluorescent luminaire",
+    "NativeNames": {
+      "sv-SE": "Lysrörsarmatur"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4c0d09c7-255b-4d59-abdf-cb8e5953be36",
+    "Code": "18",
+    "Name": "Solenoid valve",
+    "NativeNames": {
+      "sv-SE": "Magnetventil"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3a77fd7a-c278-4337-8b21-ef520840e002",
+    "Code": "19",
+    "Name": "Motor protection circuit breaker, motor protection relay",
+    "NativeNames": {
+      "sv-SE": "Motorskyddsbrytare, Motorskyddsrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c12bc790-307a-4e00-9e6b-4010e1f9de61",
+    "Code": "1A",
+    "Name": "Neutral terminal block",
+    "NativeNames": {
+      "sv-SE": "Nollplint"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "091a98e6-57bc-4b21-94b2-398b0d963e90",
+    "Code": "1B",
+    "Name": "Emergency stop",
+    "NativeNames": {
+      "sv-SE": "Nödstopp"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6a0795ef-58ba-4062-8d68-d2ca9166fa1e",
+    "Code": "1C",
+    "Name": "Changeover switch",
+    "NativeNames": {
+      "sv-SE": "Omkopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b011709c-8707-43cd-b5b9-0551edad4a9a",
+    "Code": "1D",
+    "Name": "Converter",
+    "NativeNames": {
+      "sv-SE": "Omvandlare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0784f36b-200d-4ca2-8e83-fbb8006cf4b6",
+    "Code": "1E",
+    "Name": "Optocoupler",
+    "NativeNames": {
+      "sv-SE": "Optokopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "12562182-89a2-4646-8aaf-878a59f20584",
+    "Code": "1F",
+    "Name": "Terminal block",
+    "NativeNames": {
+      "sv-SE": "Plint"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "cc97d2d7-8269-4249-978a-c523a8695240",
+    "Code": "20",
+    "Name": "Potentiometer",
+    "NativeNames": {
+      "sv-SE": "Potentiometer"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "9ab7d7d7-9b49-4dc0-96b9-78d214a8e193",
+    "Code": "21",
+    "Name": "RC circuit",
+    "NativeNames": {
+      "sv-SE": "RC-Krets"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f0d52821-1618-42cc-ab33-46bb6c2a9fff",
+    "Code": "22",
+    "Name": "Relay",
+    "NativeNames": {
+      "sv-SE": "Relä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "7ab0ef5f-6358-405f-9ac7-0b272c7866c9",
+    "Code": "23",
+    "Name": "Relay socket",
+    "NativeNames": {
+      "sv-SE": "Reläsockel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "2083ca99-7f5a-43c7-8397-fd02b864f5e3",
+    "Code": "24",
+    "Name": "Resistor",
+    "NativeNames": {
+      "sv-SE": "Resistor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "2994a949-8da6-4f27-aa30-1d35b3db03c9",
+    "Code": "25",
+    "Name": "Reserved",
+    "NativeNames": {
+      "sv-SE": "-"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "857032b2-c13b-463f-acf8-667d0b35c323",
+    "Code": "26",
+    "Name": "Indicator lamp",
+    "NativeNames": {
+      "sv-SE": "Signallampa"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4d36e778-0e00-4bf8-8392-8a32882af6ac",
+    "Code": "27",
+    "Name": "Siren",
+    "NativeNames": {
+      "sv-SE": "Siren"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "df5ba7f1-56f1-4b41-9917-e4d6ac7b8fe9",
+    "Code": "28",
+    "Name": "Switch",
+    "NativeNames": {
+      "sv-SE": "Strömbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a15acbba-2a02-4f92-a706-035017c0ecfc",
+    "Code": "29",
+    "Name": "Current transformer",
+    "NativeNames": {
+      "sv-SE": "Strömtransformator"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "90172271-564c-4f3d-9526-12afb24b9ac0",
+    "Code": "2A",
+    "Name": "Safety switch",
+    "NativeNames": {
+      "sv-SE": "Säkerhetsbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fd4db6df-61d9-4f43-bf61-c8b94fcbb272",
+    "Code": "2B",
+    "Name": "Blade fuse",
+    "NativeNames": {
+      "sv-SE": "Knivsäkring"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "30cfcda8-20ac-4b8d-8617-75b43d622c26",
+    "Code": "2C",
+    "Name": "Thermal protection, overcurrent protection",
+    "NativeNames": {
+      "sv-SE": "Termiskt skydd, Överströmsskydd"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "92a398a5-02f8-4cd4-a512-ea02344bbc82",
+    "Code": "2D",
+    "Name": "Temperature sensor",
+    "NativeNames": {
+      "sv-SE": "Termogivare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "9e189bb3-b1c7-4e84-be69-91f0601aa154",
+    "Code": "2E",
+    "Name": "Time relay",
+    "NativeNames": {
+      "sv-SE": "Tidrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "2da988c1-fc44-4d64-9440-bd67c7caaef6",
+    "Code": "2F",
+    "Name": "Transformer",
+    "NativeNames": {
+      "sv-SE": "Transformator"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "635d1b86-72d5-4160-8dcd-205f1b26efe6",
+    "Code": "30",
+    "Name": "Transistor",
+    "NativeNames": {
+      "sv-SE": "Transistor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5384ba3b-a46e-4fb9-8810-ea291d4edc17",
+    "Code": "31",
+    "Name": "Three-phase motor",
+    "NativeNames": {
+      "sv-SE": "Trefasmotor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "00880e5b-8922-4ebc-bb0d-3291b2ee5a82",
+    "Code": "32",
+    "Name": "Pushbutton",
+    "NativeNames": {
+      "sv-SE": "Tryckknapp"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "39763a0f-1423-4760-b407-e1c26796391d",
+    "Code": "33",
+    "Name": "Thyristor",
+    "NativeNames": {
+      "sv-SE": "Tyristor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "67661479-7052-4b15-9ad6-90fb7a78a6b7",
+    "Code": "34",
+    "Name": "Exit lighting",
+    "NativeNames": {
+      "sv-SE": "Utgångsbelysning"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "337bdf02-ab7e-4212-b04b-847adc925fb9",
+    "Code": "35",
+    "Name": "Monitoring device",
+    "NativeNames": {
+      "sv-SE": "Vakt"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ff1ee45a-91a8-4ffc-8930-5d6ce2ee0dc1",
+    "Code": "36",
+    "Name": "Indicating instrument",
+    "NativeNames": {
+      "sv-SE": "Visande instrument"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "9e5d2b02-4112-4dc6-bf82-c844ca3ce2bb",
+    "Code": "37",
+    "Name": "Socket outlet",
+    "NativeNames": {
+      "sv-SE": "Vägguttag"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ea10314d-2eaa-49e4-b6bb-4599be936429",
+    "Code": "38",
+    "Name": "Heating appliance",
+    "NativeNames": {
+      "sv-SE": "Värmeapparat"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e23f0b8a-32bc-4ec0-af97-2c7232d90656",
+    "Code": "39",
+    "Name": "Position indicator",
+    "NativeNames": {
+      "sv-SE": "Lägesvisare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "d15ed856-26c6-4127-8989-7f8f0c915850",
+    "Code": "3A",
+    "Name": "Three main contacts",
+    "NativeNames": {
+      "sv-SE": "3 huvudkontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e4771c1e-b7c2-4db1-aba5-e8262ec53d3c",
+    "Code": "3B",
+    "Name": "Separate terminals",
+    "NativeNames": {
+      "sv-SE": "Uttag (lösa)"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ac6dc388-7c75-4a55-8070-560b0ff68e65",
+    "Code": "3C",
+    "Name": "Signal designation",
+    "NativeNames": {
+      "sv-SE": "Signalbeteckning"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "SignalReference"
+  },
+  {
+    "EpcGroupId": "763dba9a-19b8-4170-88da-82f4ff790521",
+    "Code": "3D",
+    "Name": "Fuse base",
+    "NativeNames": {
+      "sv-SE": "Säkringssockel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "593f3fce-163e-4c93-a0d3-4ef3cbc90539",
+    "Code": "3E",
+    "Name": "Rotary switch",
+    "NativeNames": {
+      "sv-SE": "Vridkopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "96fde99c-e8f1-4b67-8177-ca814b8022be",
+    "Code": "3F",
+    "Name": "Mechanical interlock",
+    "NativeNames": {
+      "sv-SE": "Mekanisk förregling"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "30f77003-2e2f-47a5-bf11-7723d6cc2143",
+    "Code": "40",
+    "Name": "Additional interlock",
+    "NativeNames": {
+      "sv-SE": "Tillägesspärr"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5ef36337-7e43-4932-b5ce-c66229fe2950",
+    "Code": "41",
+    "Name": "Blade fuse base",
+    "NativeNames": {
+      "sv-SE": "Knivsäkringsunderdel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "134cc318-a28a-45cc-afde-246e8ca5ec2e",
+    "Code": "42",
+    "Name": "Plug-in relay",
+    "NativeNames": {
+      "sv-SE": "Insticksrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6e8a32c3-9c5e-4785-b90d-cc5aa065604b",
+    "Code": "43",
+    "Name": "Sensor",
+    "NativeNames": {
+      "sv-SE": "Givare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "be38e052-57a1-4e6b-a31f-2343f7321955",
+    "Code": "44",
+    "Name": "Capacitive sensor",
+    "NativeNames": {
+      "sv-SE": "Kapacitiv givare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4010ffb2-5cfd-443b-b78b-1edab481f514",
+    "Code": "45",
+    "Name": "Inductive sensor",
+    "NativeNames": {
+      "sv-SE": "Induktiv givare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "bc961fb1-3045-4bfe-940c-e37e75c1f143",
+    "Code": "46",
+    "Name": "Photoelectric sensor",
+    "NativeNames": {
+      "sv-SE": "Fotocell"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3c7b5423-ef59-4ba6-991b-6a41f5187d67",
+    "Code": "47",
+    "Name": "Zener diode",
+    "NativeNames": {
+      "sv-SE": "Zenerdiod"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ca2453d6-3d15-44eb-9423-a95af411ac58",
+    "Code": "48",
+    "Name": "Buzzer, signal bell",
+    "NativeNames": {
+      "sv-SE": "Summer, Signalklocka"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6d6715c6-4eed-4466-969c-559cd21040a4",
+    "Code": "49",
+    "Name": "Pin",
+    "NativeNames": {
+      "sv-SE": "Stift"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "291bc54b-e673-4b6a-8f0c-ae3554cff1cf",
+    "Code": "4A",
+    "Name": "Socket contact",
+    "NativeNames": {
+      "sv-SE": "Hylsa"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "00a384a0-6ae7-4d90-8a23-8e4f1b7bcfe6",
+    "Code": "4B",
+    "Name": "Residual current circuit breaker",
+    "NativeNames": {
+      "sv-SE": "Jordfelsbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0d92f186-952a-4821-847a-d59d794adb4c",
+    "Code": "4C",
+    "Name": "Illuminated pushbutton",
+    "NativeNames": {
+      "sv-SE": "Lamptryckknapp"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "69fedb81-10a5-43fb-a9f9-4c5545d583d7",
+    "Code": "4D",
+    "Name": "Key-operated switch",
+    "NativeNames": {
+      "sv-SE": "Nyckelvred"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f56f1175-6b15-4796-aa1b-e78aa57b4c0d",
+    "Code": "4E",
+    "Name": "Auxiliary relay",
+    "NativeNames": {
+      "sv-SE": "Hjälprelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "628fc7eb-aaf1-4711-9552-e107873d9b55",
+    "Code": "4F",
+    "Name": "Integral",
+    "NativeNames": {
+      "sv-SE": "Integral"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "963c2383-124d-40e9-9d19-f88474a8fd1e",
+    "Code": "50",
+    "Name": "Thermistor relay, thermistor protection relay",
+    "NativeNames": {
+      "sv-SE": "Termistorrelä, Termistorskyddsrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "29ed4fa8-d90c-4b58-8b4f-ba9ff4ab09e7",
+    "Code": "51",
+    "Name": "Interface",
+    "NativeNames": {
+      "sv-SE": "Interface"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fec2de09-bbba-4e6d-a75e-5293ee65cb52",
+    "Code": "52",
+    "Name": "Remote reset",
+    "NativeNames": {
+      "sv-SE": "Fjärråterställning"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3ed90ef0-750a-4445-9a1e-e890f0cf334b",
+    "Code": "53",
+    "Name": "Undervoltage release",
+    "NativeNames": {
+      "sv-SE": "Underspänningsutlösare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8612b6bd-fe52-4b45-b4a2-5f44089ce640",
+    "Code": "54",
+    "Name": "Contact strip",
+    "NativeNames": {
+      "sv-SE": "Bleck"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "30997de9-7f39-44ac-93bb-8a78b236eddc",
+    "Code": "55",
+    "Name": "Glow lamp",
+    "NativeNames": {
+      "sv-SE": "Glimlampa"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "249678f4-7e99-4402-bf00-6fa2cd9d9a07",
+    "Code": "56",
+    "Name": "Slip ring",
+    "NativeNames": {
+      "sv-SE": "Släpring"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8c431fca-427e-42d0-a96d-f0653f589674",
+    "Code": "57",
+    "Name": "Timing device",
+    "NativeNames": {
+      "sv-SE": "Tiddon"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4798834f-3495-46a6-a1a6-73adb62d0c9c",
+    "Code": "58",
+    "Name": "Signal and auxiliary contact block",
+    "NativeNames": {
+      "sv-SE": "Signal, -hjälpkontaktblock"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c0a7075e-153e-434b-a1b4-4bbb24397d04",
+    "Code": "59",
+    "Name": "Signal contact block, signal contact",
+    "NativeNames": {
+      "sv-SE": "Signalkontaktblock, Signalkontakt"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e1480cf9-69ac-4be0-9b3c-50b33271e8ec",
+    "Code": "5A",
+    "Name": "Auxiliary contact block",
+    "NativeNames": {
+      "sv-SE": "Hjälpkontaktblock"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "48d9a645-4376-4fa3-a7de-1ea86f6b8dbb",
+    "Code": "5B",
+    "Name": "Protection module",
+    "NativeNames": {
+      "sv-SE": "Skyddsmodul"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0a70607d-39cf-4dee-907a-813b829d3804",
+    "Code": "5C",
+    "Name": "Spacer",
+    "NativeNames": {
+      "sv-SE": "Mellanstycke"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3e644b3e-dbf3-4323-8f5c-422983251da3",
+    "Code": "5D",
+    "Name": "Mounting bracket",
+    "NativeNames": {
+      "sv-SE": "Montagefäste"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "7a3d5fe8-bd06-46a3-8ffc-776094be3ec3",
+    "Code": "5E",
+    "Name": "Forward/reverse switch",
+    "NativeNames": {
+      "sv-SE": "Fram/Backkopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "d0999b93-9b88-4c3b-b36d-2e30e8e0c9be",
+    "Code": "5F",
+    "Name": "Cam switch",
+    "NativeNames": {
+      "sv-SE": "Kamströmställare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fbdf5276-5fc5-4b4c-98af-da1eb7f07f13",
+    "Code": "60",
+    "Name": "Front panel",
+    "NativeNames": {
+      "sv-SE": "Frontpanel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8c0e4dcb-0809-4f78-8dd8-53ca74231067",
+    "Code": "61",
+    "Name": "Rail-mounted socket",
+    "NativeNames": {
+      "sv-SE": "Skensockel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b89fc1e5-a53a-4d36-bdd6-f53e864e5785",
+    "Code": "62",
+    "Name": "Parallel connection busbar",
+    "NativeNames": {
+      "sv-SE": "Parallellkopplingsskena"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "35e12cf1-b7f1-4a4f-8d25-6d5efba8e0ae",
+    "Code": "63",
+    "Name": "Input module",
+    "NativeNames": {
+      "sv-SE": "Ingångsmodul"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b875fee3-56e3-4722-9abc-2f9061a79293",
+    "Code": "64",
+    "Name": "Enclosure",
+    "NativeNames": {
+      "sv-SE": "Kapsling"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "59b0ef9b-59b9-498e-9276-2fe13a906bed",
+    "Code": "65",
+    "Name": "12-key keypad",
+    "NativeNames": {
+      "sv-SE": "Tangentbord 12 kn"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fde1a116-f374-4094-9730-e8a7f6658795",
+    "Code": "66",
+    "Name": "16-key keypad",
+    "NativeNames": {
+      "sv-SE": "Tangentbord 16 kn"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e7d86704-9448-4dd7-87ed-e7758ba78c1f",
+    "Code": "67",
+    "Name": "End plate",
+    "NativeNames": {
+      "sv-SE": "Ändplatta"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "39283e2f-db30-48fc-9290-08bfa838f90f",
+    "Code": "68",
+    "Name": "End support",
+    "NativeNames": {
+      "sv-SE": "Ändstöd"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "70571c28-e5f5-430b-8f9b-f7c4b9d2d067",
+    "Code": "69",
+    "Name": "CMD 400",
+    "NativeNames": {
+      "sv-SE": "CMD 400"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "49ccabfd-fd49-4708-bf12-5816aa50cdb4",
+    "Code": "6A",
+    "Name": "CMD 800",
+    "NativeNames": {
+      "sv-SE": "CMD 800"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "142e54e5-e8bf-4d41-b8ff-11b2607d673e",
+    "Code": "6B",
+    "Name": "Mounting plate",
+    "NativeNames": {
+      "sv-SE": "Montageplatta"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "09ab37a0-b25b-4cc8-95c0-aefc35fbf72b",
+    "Code": "6C",
+    "Name": "Terminal block support",
+    "NativeNames": {
+      "sv-SE": "Plintstöd"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "42b68217-ff9a-4d24-aca8-70f08d729a1f",
+    "Code": "6D",
+    "Name": "Mounting support",
+    "NativeNames": {
+      "sv-SE": "Fastsättningsstöd"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4e48a75d-fc0d-4e10-abf6-1b2fa9f68175",
+    "Code": "6E",
+    "Name": "Operating key",
+    "NativeNames": {
+      "sv-SE": "Manövernyckel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a48e0994-e4c7-40b4-b9c3-e1ac0a4c18f0",
+    "Code": "6F",
+    "Name": "Earth bar",
+    "NativeNames": {
+      "sv-SE": "Jordskena"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a8a2745f-cbb4-44ba-8b2b-29e41e8cc686",
+    "Code": "70",
+    "Name": "Cable duct",
+    "NativeNames": {
+      "sv-SE": "Kabelkanal"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ac441854-6bf4-4def-9530-4920f44c2e87",
+    "Code": "71",
+    "Name": "Current limiter",
+    "NativeNames": {
+      "sv-SE": "Strömbegränsare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "42436ff9-f197-435e-9270-38169c78e9ec",
+    "Code": "72",
+    "Name": "Contactor circuit breaker",
+    "NativeNames": {
+      "sv-SE": "Kontaktorbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8f37e026-741e-4d09-bd26-3626f19302b5",
+    "Code": "73",
+    "Name": "Coil",
+    "NativeNames": {
+      "sv-SE": "Spole"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "27f30f5a-5a4f-42c7-9bdb-555de410356d",
+    "Code": "74",
+    "Name": "Jumper connection",
+    "NativeNames": {
+      "sv-SE": "Överkoppling"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "99868083-5737-47c7-8896-cb456bda29ea",
+    "Code": "75",
+    "Name": "Varistor",
+    "NativeNames": {
+      "sv-SE": "Varistor"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e6dee48b-42ec-4a79-9fc0-0edc6478b10e",
+    "Code": "76",
+    "Name": "Connection terminal block",
+    "NativeNames": {
+      "sv-SE": "Anslutningsplint"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8c603dac-b378-48d5-83a8-090063be2c40",
+    "Code": "77",
+    "Name": "Miniature circuit breaker",
+    "NativeNames": {
+      "sv-SE": "Dvärgbrytare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "409a9cb2-4414-4e48-a9de-bfbeea03db0d",
+    "Code": "78",
+    "Name": "Label holder",
+    "NativeNames": {
+      "sv-SE": "Skylthållare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "23f83954-158b-49cc-ac3e-15e3e18d2f1f",
+    "Code": "79",
+    "Name": "Busbar system",
+    "NativeNames": {
+      "sv-SE": "Skensystem"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "88442d28-e27a-4fce-84f2-520af7bcaebc",
+    "Code": "7A",
+    "Name": "Device box",
+    "NativeNames": {
+      "sv-SE": "Apparatlåda"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "d0c28c25-9fe4-495b-85b9-f47dc4493149",
+    "Code": "7B",
+    "Name": "Label with holder",
+    "NativeNames": {
+      "sv-SE": "Skylt med hållare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "48669e00-c6e5-44b0-998a-bc4f6420863a",
+    "Code": "7C",
+    "Name": "Mounting clamp",
+    "NativeNames": {
+      "sv-SE": "Fästbygel"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "46879941-be29-486e-b260-baf879b278fb",
+    "Code": "7D",
+    "Name": "Locking unit",
+    "NativeNames": {
+      "sv-SE": "Låsenhet"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4a04e0ad-2859-485b-953e-9c2d835f8a19",
+    "Code": "7E",
+    "Name": "Cam-operated switch",
+    "NativeNames": {
+      "sv-SE": "Nockströmställare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "06aa6d52-3fe4-4ec4-b838-b252465608df",
+    "Code": "7F",
+    "Name": "Rotary selector switch",
+    "NativeNames": {
+      "sv-SE": "Vredställare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "316056c1-2bd1-4847-90f3-140b4a674b10",
+    "Code": "80",
+    "Name": "Contact element",
+    "NativeNames": {
+      "sv-SE": "Kontaktelement"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b5154d9e-8d68-467c-9d8e-69e6b599492e",
+    "Code": "81",
+    "Name": "Bridge",
+    "NativeNames": {
+      "sv-SE": "Brygga"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4a896ffa-1587-4730-ad77-f3369abbbe9d",
+    "Code": "82",
+    "Name": "Lamp element",
+    "NativeNames": {
+      "sv-SE": "Lampelement"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3bc62751-8be0-4ca5-9adb-4b66ddc66fe9",
+    "Code": "83",
+    "Name": "Clamp",
+    "NativeNames": {
+      "sv-SE": "Klämma"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "01b21924-0042-4c31-bbb5-03ad5317414c",
+    "Code": "84",
+    "Name": "Insulation",
+    "NativeNames": {
+      "sv-SE": "Isolering"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f75bb14b-783d-40b3-a046-0eb9d89005c2",
+    "Code": "85",
+    "Name": "Touch protection cover",
+    "NativeNames": {
+      "sv-SE": "Beröringsskyddskåpa"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4a419df7-e2ea-4328-8a38-5d2e8ff2fe86",
+    "Code": "86",
+    "Name": "Busbar",
+    "NativeNames": {
+      "sv-SE": "Samlingsskena"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "09280b82-321a-409b-91d4-944bf91320de",
+    "Code": "87",
+    "Name": "Partition plate",
+    "NativeNames": {
+      "sv-SE": "Sektionsplatta"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b340fd3c-618a-4002-856e-f3135ce35ba4",
+    "Code": "88",
+    "Name": "Fuse holder",
+    "NativeNames": {
+      "sv-SE": "Säkringshållare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "bfdad58a-11e5-493d-9ee0-65a834f05350",
+    "Code": "89",
+    "Name": "Rail holder",
+    "NativeNames": {
+      "sv-SE": "Skenhållare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "08e1f81a-9598-4d44-bdd4-98be39613bed",
+    "Code": "8A",
+    "Name": "Star-delta switch",
+    "NativeNames": {
+      "sv-SE": "Y/D kopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b5ef0e97-ab9b-489e-8481-6e855ed4ad36",
+    "Code": "8B",
+    "Name": "Pole-changing switch",
+    "NativeNames": {
+      "sv-SE": "Polkopplare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8d4c477d-7c45-4747-b38f-07c68554e1af",
+    "Code": "8C",
+    "Name": "Thermal relay",
+    "NativeNames": {
+      "sv-SE": "Termorelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f35cd61f-4b25-467d-924a-fda367900b49",
+    "Code": "8D",
+    "Name": "Changeover relay",
+    "NativeNames": {
+      "sv-SE": "Omkopplingsrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f39db0ce-9d22-49e0-ae74-127f438f75aa",
+    "Code": "8E",
+    "Name": "Door-mounted handle",
+    "NativeNames": {
+      "sv-SE": "Dörrvred"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5f0895e3-70d0-43a5-afec-ff4648e0f6f8",
+    "Code": "8F",
+    "Name": "Connection block",
+    "NativeNames": {
+      "sv-SE": "Anslutningsblock"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "36b49b56-63df-41ac-b8af-064f27229e82",
+    "Code": "90",
+    "Name": "Brake",
+    "NativeNames": {
+      "sv-SE": "Broms"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "9b86346e-ac38-4447-b57a-daf99ba14d41",
+    "Code": "91",
+    "Name": "Connection wedge",
+    "NativeNames": {
+      "sv-SE": "Förb.kil"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fe344aee-c745-4beb-bbd2-7c07498723e9",
+    "Code": "92",
+    "Name": "Pushbutton extension",
+    "NativeNames": {
+      "sv-SE": "Tryckknappsförlängare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a40919bd-a06e-4165-abf4-7f6d002e0315",
+    "Code": "93",
+    "Name": "Reset solenoid",
+    "NativeNames": {
+      "sv-SE": "Återställningsmagnet"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "572e4d53-4627-4284-a969-15ebb19a62e4",
+    "Code": "94",
+    "Name": "Front cover plate",
+    "NativeNames": {
+      "sv-SE": "Fronttäckplatta"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "26d3bf53-9175-435c-b5ba-6ba3424e8a12",
+    "Code": "95",
+    "Name": "Power rail",
+    "NativeNames": {
+      "sv-SE": "Strömskena"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8fc5e6aa-7740-4ad8-9339-b8df6daa0575",
+    "Code": "96",
+    "Name": "Shunt release",
+    "NativeNames": {
+      "sv-SE": "Shuntutlösare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e4ca5af4-19d8-4eba-9a62-b8fe4664d7b0",
+    "Code": "97",
+    "Name": "Motor operator",
+    "NativeNames": {
+      "sv-SE": "Motormanöverdon"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b07c7239-a7ff-4029-b4c9-ca449433c43c",
+    "Code": "98",
+    "Name": "AUX and Aic switch",
+    "NativeNames": {
+      "sv-SE": "AUX- och Aic-switch"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0e752de0-eff5-47fd-aba6-def06abea337",
+    "Code": "99",
+    "Name": "Terminal block cover",
+    "NativeNames": {
+      "sv-SE": "Plintkåpa"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "cef2146b-b1da-4a4b-92ab-00c733481446",
+    "Code": "9A",
+    "Name": "PLC",
+    "NativeNames": {
+      "sv-SE": "PLC"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6910b76e-f5eb-4705-a852-9847e4c3ae53",
+    "Code": "9B",
+    "Name": "Transmitter",
+    "NativeNames": {
+      "sv-SE": "Transmitter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "9c37220e-98fa-462b-9815-14e3e9557255",
+    "Code": "9C",
+    "Name": "Actuator",
+    "NativeNames": {
+      "sv-SE": "Ställdon"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "fb95f9c3-39d9-438a-82be-ae0e31ef4161",
+    "Code": "9D",
+    "Name": "Switch",
+    "NativeNames": {
+      "sv-SE": "Switch"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "601a97a2-1cbe-449e-9e10-56d43c4648e7",
+    "Code": "9E",
+    "Name": "Reserved",
+    "NativeNames": {
+      "sv-SE": "-"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4f951bd4-e6c0-4baa-a7e7-0ae4c1969f04",
+    "Code": "9F",
+    "Name": "PLC terminal",
+    "NativeNames": {
+      "sv-SE": "PLC-uttag"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3e39163a-a337-4bb4-b86a-f476e960f243",
+    "Code": "9G",
+    "Name": "PLC terminal definition",
+    "NativeNames": {
+      "sv-SE": "PLC-uttagsdefinition"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8a4cb0fc-b09c-4843-8d84-f3ae47ad9d74",
+    "Code": "A0",
+    "Name": "Frequency converter",
+    "NativeNames": {
+      "sv-SE": "Frekvensomriktare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ecd7d2d9-989b-4a89-8352-10141027c6bc",
+    "Code": "A1",
+    "Name": "Safety relay",
+    "NativeNames": {
+      "sv-SE": "Säkerhetsrelä"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3d31a2d1-3e33-4a53-a760-38f6c1ae3216",
+    "Code": "A2",
+    "Name": "Soft starter",
+    "NativeNames": {
+      "sv-SE": "Mjukstartare"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ae025331-afe3-401d-a888-454acfbed2dc",
+    "Code": "A3",
+    "Name": "Cable gland",
+    "NativeNames": {
+      "sv-SE": "Förskruvning"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0f1631a8-b1cb-4587-b222-d44aaa066e91",
+    "Code": "BB",
+    "Name": "Bound contacts",
+    "NativeNames": {
+      "sv-SE": "Bundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5b5a6977-3d8e-4a69-9583-0b8a269d4e93",
+    "Code": "BS",
+    "Name": "Bound contacts",
+    "NativeNames": {
+      "sv-SE": "Bundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "521b1183-3cba-447f-a795-f6e55861b0e1",
+    "Code": "BV",
+    "Name": "Bound contacts",
+    "NativeNames": {
+      "sv-SE": "Bundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "1a2b3d4c-7439-418d-8016-fd011109e1ee",
+    "Code": "BX",
+    "Name": "Bound contacts",
+    "NativeNames": {
+      "sv-SE": "Bundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4f9e2d1f-61df-4c77-b7ce-f896b1d07655",
+    "Code": "CB",
+    "Name": "Cable balloon",
+    "NativeNames": {
+      "sv-SE": "Kabelballong"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "13d8a5a4-8a11-451b-aea7-b0c932ad2165",
+    "Code": "CC",
+    "Name": "Core marking",
+    "NativeNames": {
+      "sv-SE": "Partmärkning"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "09d4d10c-aa58-4c37-b3ee-fc8a036b7225",
+    "Code": "OB",
+    "Name": "Unbound contacts",
+    "NativeNames": {
+      "sv-SE": "Obundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "18aea4a8-7878-481a-9616-b492b6091883",
+    "Code": "OS",
+    "Name": "Unbound contacts",
+    "NativeNames": {
+      "sv-SE": "Obundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "89bdfc1c-04d3-4d71-b3cd-7c246e5c70b9",
+    "Code": "OV",
+    "Name": "Unbound contacts",
+    "NativeNames": {
+      "sv-SE": "Obundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "dd17669d-bd7d-4562-b64a-fe0d24a8a3e0",
+    "Code": "OX",
+    "Name": "Unbound contacts",
+    "NativeNames": {
+      "sv-SE": "Obundna kontakter"
+    },
+    "Fixed": true,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "01ec9458-5b41-4216-a990-0f1565af8c09",
+    "Code": "EA",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "03b9d34e-ff4e-45f8-a2d7-26a7241d130d",
+    "Code": "EB",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f069875c-1498-47fa-b789-fc93f4c88f2f",
+    "Code": "EC",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "69daaeee-e3be-4da9-a7e9-26ea54273aa4",
+    "Code": "ED",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e087121d-0687-4a46-92c9-c02dfa3b89f7",
+    "Code": "EE",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "895896bd-b8f6-4e12-8962-6c2b00074317",
+    "Code": "EF",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "03ab7dc6-7aa2-4aea-a880-f9903dfed105",
+    "Code": "EG",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a9a4ca6c-ea69-4ac6-afac-afc32b25b22a",
+    "Code": "EH",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0f19ada2-27d9-41f0-89f8-c0211c2eece1",
+    "Code": "EI",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ad3ce0e1-c137-4ef0-b049-f779d4a75546",
+    "Code": "EJ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c92dc1a0-ab9f-4fce-a13b-a1058e17a2dc",
+    "Code": "EK",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f0fb7027-cad4-4d3c-8f28-462fb528b8e6",
+    "Code": "EL",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "7a975a5b-a01c-4c5a-bb60-54f37e0f5477",
+    "Code": "EM",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "49a09cbf-dda0-4c04-a661-3418fa82b94d",
+    "Code": "EN",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "e82c050a-a2dd-4008-8a60-062e014fb3ae",
+    "Code": "EO",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "15647ea9-846e-41fa-82e5-9b5925b7e25a",
+    "Code": "EP",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "3dfcacc5-f928-4845-a91b-6527cd4eedc2",
+    "Code": "EQ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "266a93ee-b3df-4737-86ee-161ac83063ee",
+    "Code": "ER",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c486f08c-d8af-4509-986b-cfcb5d458688",
+    "Code": "ES",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "56e9d8f0-0faf-4f66-bd5c-432111686e6c",
+    "Code": "ET",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "5e492cfc-9e0d-4b85-a8b1-b54b38f3d141",
+    "Code": "EU",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "a37e8202-998a-4231-bb0f-0bfe9068255c",
+    "Code": "EV",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "213c0280-4485-40a4-9606-974c79b0baaa",
+    "Code": "EX",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8986728f-947a-4863-bc8b-549e65d89a67",
+    "Code": "EY",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c4fa66f0-5108-4c65-adf5-9ef5940aeb10",
+    "Code": "EZ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "ea1fd8ca-ce84-4ebf-9c79-83fcd9c169c3",
+    "Code": "FA",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "d2b30120-7060-4364-a605-6df9b813a371",
+    "Code": "FB",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "28c3f61d-14e1-48f7-bd9b-2176b03988e0",
+    "Code": "FC",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4d51199d-0e4b-419d-8c57-3c4ee88cb62f",
+    "Code": "FD",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "6779d4d6-dc4b-42b0-9b8b-a444969f3a08",
+    "Code": "FE",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "b1c55747-27d5-422c-a72c-83a726092fb4",
+    "Code": "FF",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "73edf884-a486-4872-95da-fd101941203f",
+    "Code": "FG",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f9e7cb3d-281b-40b9-83c6-b8fad740bda1",
+    "Code": "FH",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "c022f531-69d1-4ee9-97f8-975b258160e5",
+    "Code": "FI",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "46685044-dd12-4ebc-ba50-9b52a87fe7ed",
+    "Code": "FJ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0de1ae64-608f-4e22-b076-eadf02184add",
+    "Code": "FK",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0fa1657d-0ddc-4190-bf38-4e04be92e819",
+    "Code": "FL",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "cc6f41c1-e6c3-4e9a-84f9-2ebda95d17b5",
+    "Code": "FM",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "4001ed6e-2330-4e92-a620-2e60ec3a7bd5",
+    "Code": "FN",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "8be02205-e506-4827-a281-3803274214e3",
+    "Code": "FO",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "0bd21f30-199e-458c-81ef-285aeeb857e6",
+    "Code": "FP",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "cabb28c1-2b03-4fee-8c62-d0946d4a456f",
+    "Code": "FQ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "926fd0be-39bf-4780-b45f-6443e93c3f03",
+    "Code": "FR",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "669c7bd9-e7c0-4750-bc75-41111a393cbd",
+    "Code": "FS",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "f0c25644-3cb6-45f0-8d17-703435619dba",
+    "Code": "FT",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "92f795b3-fd3f-4441-8afe-0930d7481ba8",
+    "Code": "FU",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "61d451d6-3f58-455c-992e-9f5a821d7ebc",
+    "Code": "FV",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "26dcbc4c-00c2-4bc4-82fc-54dd6aae7308",
+    "Code": "FX",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "02da9595-22a3-47d1-a690-237ae2129610",
+    "Code": "FY",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  },
+  {
+    "EpcGroupId": "876af725-22fb-4cb9-babe-8b86d755a410",
+    "Code": "FZ",
+    "Name": "User-defined",
+    "NativeNames": {
+      "sv-SE": "Fri användargrupp"
+    },
+    "Fixed": false,
+    "AnalysisBehavior": "Unspecified"
+  }
+]

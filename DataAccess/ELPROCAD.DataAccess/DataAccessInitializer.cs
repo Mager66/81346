@@ -10,18 +10,24 @@ using ELPROCAD.DataAccess.Models.MDBX.Documents;
 using ELPROCAD.DataAccess.Models.MDBX.Objects;
 using ELPROCAD.DataAccess.Models.MDBX.References;
 using ELPROCAD.DataAccess.Models.MDBX.Terminals;
+using ELPROCAD.DataAccess.Models.PDSX.BlockGroups;
+using ELPROCAD.DataAccess.Models.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Models.PDSX.Classification;
 using ELPROCAD.DataAccess.Models.PDSX.Documents;
 using ELPROCAD.DataAccess.Models.PDSX.ProjectData;
+using ELPROCAD.DataAccess.Models.PDSX.Settings;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.MDBX.Aspects;
 using ELPROCAD.DataAccess.Repositories.MDBX.Connections;
 using ELPROCAD.DataAccess.Repositories.MDBX.Documents;
 using ELPROCAD.DataAccess.Repositories.MDBX.Objects;
 using ELPROCAD.DataAccess.Repositories.PDSX;
+using ELPROCAD.DataAccess.Repositories.PDSX.BlockGroups;
+using ELPROCAD.DataAccess.Repositories.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
 using ELPROCAD.DataAccess.Repositories.PDSX.Documents;
 using ELPROCAD.DataAccess.Repositories.PDSX.ProjectData;
+using ELPROCAD.DataAccess.Repositories.PDSX.Settings;
 
 namespace ELPROCAD.DataAccess
 {
@@ -40,7 +46,11 @@ namespace ELPROCAD.DataAccess
 				typeof(SubClass),
 				typeof(FileFormat),
 				typeof(OpeningProgram),
-				typeof(FileFormatProgram)				
+				typeof(FileFormatProgram),
+				typeof(BlockGroup),
+				typeof(BlockGroup),
+				typeof(BlockNameRule),
+				typeof(ProjectSetting)
 			},
 			PdsxDefaults.Initialize);
 
@@ -56,7 +66,10 @@ namespace ELPROCAD.DataAccess
 				new ProjectRepository(read, create, update),
 				new FileFormatRepository(read, create, update),
 				new OpeningProgramRepository(read, create, update),
-				new FileFormatProgramRepository(read, create, update, delete));
+				new FileFormatProgramRepository(read, create, update, delete),
+				new BlockGroupRepository(read, create, update),
+				new BlockNameRuleRepository(read, create, update),
+				new ProjectSettingsRepository(read, create, update));
 		}
 
 		public IMdbxRepository InitializeMdbx(string databasePath)

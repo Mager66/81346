@@ -4,9 +4,12 @@ using ELPROCAD.DataAccess.Database;
 using ELPROCAD.DataAccess.Models.PDSX.Classification;
 using ELPROCAD.DataAccess.Models.PDSX.ProjectData;
 using ELPROCAD.DataAccess.Repositories.PDSX;
+using ELPROCAD.DataAccess.Repositories.PDSX.BlockGroups;
+using ELPROCAD.DataAccess.Repositories.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
 using ELPROCAD.DataAccess.Repositories.PDSX.Documents;
 using ELPROCAD.DataAccess.Repositories.PDSX.ProjectData;
+using ELPROCAD.DataAccess.Repositories.PDSX.Settings;
 using ELPROCAD.DataAccess.Tests.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
@@ -236,7 +239,10 @@ namespace ELPROCAD.DataAccess.Tests.Database
 				new ProjectRepository(read, create, update),
 				new FileFormatRepository(read, create, update),
 				new OpeningProgramRepository(read, create, update),
-				new FileFormatProgramRepository(read, create, update, delete));
+				new FileFormatProgramRepository(read, create, update, delete),
+				new BlockGroupRepository(read, create, update),
+				new BlockNameRuleRepository(read, create, update),
+				new ProjectSettingsRepository(read, create, update));
 
 			var classes = pdsx.MainClass.GetAll();
 
@@ -274,7 +280,10 @@ namespace ELPROCAD.DataAccess.Tests.Database
 				new ProjectRepository(read, create, update),
 				new FileFormatRepository(read, create, update),
 				new OpeningProgramRepository(read, create, update),
-				new FileFormatProgramRepository(read, create, update, delete));
+				new FileFormatProgramRepository(read, create, update, delete),
+				new BlockGroupRepository(read, create, update),
+				new BlockNameRuleRepository(read, create, update),
+				new ProjectSettingsRepository(read, create, update));
 
 			var mainClass = pdsx.MainClass.GetById(id);
 
@@ -299,7 +308,10 @@ namespace ELPROCAD.DataAccess.Tests.Database
 				new ProjectRepository(read, create, update),
 				new FileFormatRepository(read, create, update),
 				new OpeningProgramRepository(read, create, update),
-				new FileFormatProgramRepository(read, create, update, delete));
+				new FileFormatProgramRepository(read, create, update, delete),
+				new BlockGroupRepository(read, create, update),
+				new BlockNameRuleRepository(read, create, update),
+				new ProjectSettingsRepository(read, create, update));
 
 			var mainClass = pdsx.MainClass.GetById(Guid.NewGuid());
 
