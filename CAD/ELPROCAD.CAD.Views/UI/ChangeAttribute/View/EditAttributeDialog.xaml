@@ -1,0 +1,67 @@
+﻿<Window x:Class="ELPROCAD.CAD.Views.UI.ChangeAttribute.View.EditAttributeDialog"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"        
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ELPROCAD.CAD.Views.UI.ChangeAttribute"
+        mc:Ignorable="d"
+        Title="EditAttributeDialog" 
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        FocusManager.FocusedElement="{Binding ElementName=LocationInput}">
+
+    <Border Padding="5">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="280" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Grid.Column="0"
+                   Content="_Location"
+                   Target="{Binding ElementName=LocationInput}"/>
+            <TextBox Grid.Row="0" Grid.Column="1"
+                     x:Name="LocationInput"
+                     Margin="8 2 0 4"/>
+
+            <Label Grid.Row="1" Grid.Column="0"
+                   Content="_Function"
+                   Target="{Binding ElementName=FunctionInput}"/>
+            <TextBox Grid.Row="1" Grid.Column="1"
+                     x:Name="FunctionInput"
+                     Margin="8 2 0 4"/>
+
+            <Label Grid.Row="2" Grid.Column="0"
+                   Content="_Product"
+                   Target="{Binding ElementName=ProductInput}"/>
+            <TextBox Grid.Row="2" Grid.Column="1"
+                     x:Name="ProductInput"
+                     Margin="8 2 0 4"/>
+
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0 12 0 0">
+
+                <Button Content="OK"
+                        IsDefault="True"
+                        MinWidth="80"
+                        Margin="0 0 8 0"
+                        Click="Accept_Click"/>
+
+                <Button Content="Cancel"
+                        IsCancel="True"
+                        MinWidth="80"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

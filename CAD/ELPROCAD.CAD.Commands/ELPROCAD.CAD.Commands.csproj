@@ -7,13 +7,16 @@
 		<Platforms>AnyCPU;x64</Platforms>
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
+  
 	<PropertyGroup>
 		<TargetFrameworks>net472;net8.0-windows</TargetFrameworks>
 	</PropertyGroup>
+  
 	<PropertyGroup Condition="'$(Configuration)' == 'BRX_23'">
 		<TargetFrameworks>net472</TargetFrameworks>
 		<DefineConstants>$(DefineConstants);BRX_APP</DefineConstants>
 	</PropertyGroup>
+  
 	<ItemGroup>
 		<COMReference Include="BricscadApp">
 			<VersionMinor>0</VersionMinor>
@@ -32,6 +35,7 @@
 		<ProjectReference Include="..\..\OnlyForTest\ELPROCAD.CAD.Data\ELPROCAD.CAD.Data.csproj" />
 		<ProjectReference Include="..\..\UI\ELPROCAD.ProjectExplorer\ELPROCAD.ProjectExplorer.csproj" />
 		<ProjectReference Include="..\ELPROCAD.CAD.Library\ELPROCAD.CAD.Library.csproj" />
+		<ProjectReference Include="..\ELPROCAD.CAD.Views\ELPROCAD.CAD.Views.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="BrxMgd">

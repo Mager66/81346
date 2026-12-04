@@ -20,7 +20,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
     public sealed partial class AnalysisBlockImporter
     {
 		/// <summary>Updates XREF on registered reference contacts on the selected sheet.</summary>
-		public (int Updated, int Unchanged, IReadOnlyList<string> Errors) UpdateReferenceContacts(AcAp.Document doc, AcDb.ObjectId titleBlockId)
+		public (int Updated, int Unchanged, IReadOnlyList<string> Errors) UpdateReferenceContacts(AcAp.Document doc, AcDb.ObjectId titleBlockId,
+			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes)
 		{
 			if (doc == null)
 				throw new ArgumentNullException(nameof(doc));
@@ -58,6 +59,10 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var classifier = CreateBlockClassifier();
 
+			var mappings = _extractionProfile.AttributeMappings;
+			if (!mappings.TryGetValue("ReferenceText", out var referenceTag))
+				throw new InvalidOperationException("The profile has no ReferenceText mapping.");
+
 			foreach (var link in _mdbx.CadSymbolLink.GetBySheetId(sheet.Id))
 			{
 				var reference = _mdbx.CadSymbolLink.GetReferenceContact(link.Id);
@@ -84,7 +89,9 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 					foreach (AcDb.ObjectId attributeId in block.AttributeCollection)
 					{
-						if (attributeId.IsErased || !attributeId.IsValid) continue;
+						if (attributeId.IsErased || !attributeId.IsValid) 
+							continue;
+
 						if (tr.GetObject(attributeId, AcDb.OpenMode.ForRead) is AcDb.AttributeReference attribute)
 						{
 							if (attributes.ContainsKey(attribute.Tag))
@@ -93,11 +100,16 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						}
 					}
 
-					string Value(string tag) => attributes.TryGetValue(tag, out var attribute) ? attribute.TextString : string.Empty;
+					string ReadRoleValue(string role) =>
+						mappings.TryGetValue(role, out var tag) &&
+						attributes.TryGetValue(tag, out var attribute)
+						? attribute.TextString
+						: string.Empty;
 
-					designation = Value(_extractor.DesignationAttributeTag);
+					if (reference != null)
+						designation = ReadRoleValue("ContactReferenceDesignation");
 
-					if (!attributes.TryGetValue("XREF", out var xref))
+					if (!attributes.TryGetValue(referenceTag, out var xref))
 					{
 						// Physical symbols without XREF do not need reference presentation.
 						if (reference == null)
@@ -128,7 +140,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						reference.BlockName,
 						StringComparison.OrdinalIgnoreCase) ||
 						designation != reference.Designation ||
-						Value(_extractor.PlacementAttributeTag) != reference.Placement))
+						Value(_objektExtractor.PlacementAttributeTag) != reference.Placement))
 					{
 						throw new InvalidOperationException(
 							"The reference symbol differs from its stored analysis. Analyze again.");
@@ -207,7 +219,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				}
 				catch (Exception exception)
 				{
-					errors.Add($"Block {link.BlockHandle:X}, " + $"{_extractor.DesignationAttributeTag}='{designation}': " + exception.Message);
+					errors.Add($"Block {link.BlockHandle:X}, " + $"{_objektExtractor.DesignationAttributeTag}='{designation}': " + exception.Message);
 				}
 			}
 			return (updated, unchanged, errors.AsReadOnly());

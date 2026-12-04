@@ -1,0 +1,50 @@
+[
+	{
+		"schemaVersion": 1,
+		"drawStandard": "elprocadFlat",
+		"profileId": "ELPROCAD",
+		"extractor": "ELPROCAD",
+		"boundaries": "Ignore",
+		"activeAspects": [ "Location" ],
+		"separator": ".",
+		"presentation": {
+			"attributes": [ "BET1", "BET2", "PLAC" ]
+		},
+		"attributeMappings": [
+			{
+				"role": "Location",
+				"tag": "PLAC"
+			},
+			{
+				"role": "Designation",
+				"tag": "BET1"
+			}
+		]
+	},
+	{
+		"schemaVersion": 1,
+		"drawStandard": "IEC81346",
+		"profileId": "ELPROCAD",
+		"extractor": "ELPROCAD",
+		"boundaries": "Ignore",
+		"activeAspects": [ "Location", "Function", "Product" ],
+		"separator": ".",
+		"presentation": {
+			"attributes": [ "REF_DES_1", "REF_DES_2", "REF_DES_3" ]
+		},
+		"attributeMappings": [
+			{
+				"role": "Location",
+				"tag": "REF_DES_1"
+			},
+			{
+				"role": "Function",
+				"tag": "REF_DES_2"
+			},
+			{
+				"role": "Product",
+				"tag": "REF_DES_3"
+			}
+		]
+	}
+]

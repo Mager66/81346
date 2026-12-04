@@ -1,5 +1,6 @@
-﻿using ELPROCAD.Analysis.Configuration;
-using ELPROCAD.Analysis.Extraction;
+﻿using ELPROCAD.APP.Core.AppModel.Names;
+using ELPROCAD.APP.Core.Readers;
+using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Data.Analysis.Import;
 using ELPROCAD.DataAccess;
 using ELPROCAD.DataAccess.Repositories.MDBX;
@@ -22,11 +23,21 @@ namespace ELPROCAD.CAD.Data.Analysis
 
 			var directory = Path.GetFullPath(projectDirectory);
 
-			// Validate the explicitly selected project profile before registering database factories.
-			var extractor = ExtractionProfiles.LoadElprocadJson(
-				File.ReadAllText(Path.Combine(directory, "Extraction.json")));
+			services.AddSingleton<ExtractionProfile>(provider =>
+			{
+				var pdsx = provider.GetRequiredService<IPdsxRepository>();
+				var project = pdsx.Project.GetAll().Single();
 
-			services.AddSingleton<IElprocadObjectExtractor>(extractor);
+				var prjStandard = pdsx.ProjectSettings.GetByKey(project.Id, KnownProjectSettingsKey.ProjectStandard)?.Value;
+
+				if (prjStandard == null || string.IsNullOrWhiteSpace(prjStandard))
+					throw new InvalidOperationException("The project has no ProjectStandard setting.");
+
+				var reader = provider.GetRequiredService<IExtractionProfileReader>();
+				var json = File.ReadAllText(Path.Combine(directory, "Extraction.json"));
+
+				return reader.ReadProfile(json, prjStandard);
+			});			
 
 			ELPROCAD.DataAccess.DependencyInjection.AddElprocadDataAccess(services);
 

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
 using ELPROCAD.DataAccess.Analysis.BlockNames;
@@ -77,6 +78,19 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 		private sealed class ImportBlock
 		{
+			internal IReadOnlyList<IExtractedAspect> Aspects { get; } = Array.Empty<IExtractedAspect>();
+
+			internal ImportBlock(CadBlock block, IReadOnlyList<IExtractedAspect> aspects)
+			{
+				Block = block;
+				Aspects = aspects;
+
+				// Existing Location consumers use this view of the complete extraction result.
+				RequestedLevels = aspects
+					.SingleOrDefault(aspect => aspect.Kind == AspectKind.Location)
+					?.Levels.ToArray() ?? Array.Empty<string>();
+			}
+
 			internal ImportBlock(CadBlock block, CadAttribute attribute, string[] requestedLevels, bool isMember, AnalysisBehavior behavior)
 			{
 				Block = block;
@@ -88,7 +102,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			internal CadBlock Block { get; }
 
-			internal CadAttribute Attribute { get; }
+			internal CadAttribute? Attribute { get; }
 
 			internal bool IsReferenceContact { get; }
 

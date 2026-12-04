@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Bricscad.Parametric;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
@@ -26,18 +27,20 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 	public sealed partial class AnalysisBlockImporter
 	{
 		/// <summary>Reads each block independently and collects recoverable errors.</summary>
-		private void ReadImportBlocks(AcAp.Document doc, SheetAnalysisData result, ImportContext context)
+		private void ReadImportBlocks(AcAp.Document doc, SheetAnalysisData result, ImportContext context, 
+			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteboxesByBlock)
 		{
 			foreach (var block in result.Blocks)
 			{
 				try
 				{
-					// Capture the original text before validation or CAD presentation changes.
-					context.Designations[block.ObjectId] =
-						$"{_extractor.PlacementAttributeTag}='{block.GetAttribute(_extractor.PlacementAttributeTag)?.Value}', " +
-						$"{_extractor.DesignationAttributeTag}='{block.GetAttribute(_extractor.DesignationAttributeTag)?.Value}'";
+					context.Designations[block.ObjectId] = block.BlockName;
 
-					var item = ReadImportBlock(doc, block, context);
+					var enclosingWhiteboxes = whiteboxesByBlock.TryGetValue(block.ObjectId, out var boxes)
+						? boxes
+						: Array.Empty<IReadOnlyList<(string Tag, string? Value)>>();
+
+					var item = ReadImportBlock(doc, block, context, enclosingWhiteboxes);
 					if (item != null)
 						context.Items.Add(item);
 				}
@@ -49,7 +52,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			}
 		}
 
-		private ImportBlock? ReadImportBlock(AcAp.Document doc, CadBlock block, ImportContext context)
+		private ImportBlock? ReadImportBlock(AcAp.Document doc, CadBlock block, ImportContext context,
+			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes)
 		{
 			var behavior = context.Classifier.Resolve(block.BlockName);
 
@@ -71,27 +75,57 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			if (block.Attributes == null)
 				throw new InvalidOperationException("Block attributes have not been loaded.");
 
-			var attribute = block.GetAttribute(_extractor.DesignationAttributeTag);
-			var placement = block.GetAttribute(_extractor.PlacementAttributeTag);
+			var attributes = block.Attributes?
+				.Select(attribute => (attribute.Tag, (string?)attribute.Value))
+				.ToArray()
+				?? throw new InvalidOperationException("Block attributes have not been loaded.");
 
-			// Unrelated drawing blocks have neither source attribute nor an object link.
-			if (attribute == null && placement == null && !linkedId.HasValue)
-				return null;
-
-			if (behavior == AnalysisBehavior.Unspecified)
+			if(behavior == AnalysisBehavior.Unspecified)
 			{
+				var hasMappedAttribute = attributes.Any(attribute =>
+				_extractionProfile.AttributeMappings.Values.Contains(
+					attribute.Tag, StringComparer.OrdinalIgnoreCase));
+
+				if(!hasMappedAttribute && !linkedId.HasValue)
+					return null;
+
 				throw new InvalidOperationException(
 					$"Block '{block.BlockName}' has no configured analysis behavior. " +
 					"Configure its group or a block name rule before analyzing.");
 			}
 
-			var levels = ExtractLocationLevels(block.Attributes.Select(x => (x.Tag, (string?)x.Value)));
-			var item = new ImportBlock(
-				block,
-				attribute!,
-				levels,
-				isMember: false,
-				behavior: behavior);
+			ImportBlock item;
+
+			if(behavior == AnalysisBehavior.ContactReference)
+			{
+				if (!_extractionProfile.AttributeMappings.TryGetValue("ContactReferenceDesignation", out var designationTag))
+					throw new InvalidOperationException("The profile has no ContactReferenceDesignation mapping.");
+
+				var attribute = block.GetAttribute(designationTag);
+
+				if (attribute == null || string.IsNullOrWhiteSpace(attribute.Value))
+					throw new InvalidOperationException($"Contact reference attribute '{designationTag}' requires a value.");
+
+				var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
+
+				if (!extraction.IsValid)
+					throw new InvalidOperationException(string.Join(Environment.NewLine, extraction.Errors.Select(error => error.Message)));
+
+				var location = extraction.Aspects.SingleOrDefault(aspect => aspect.Kind == AspectKind.Location)
+					?? throw new InvalidOperationException("The contact reference has no Location for object matching.");
+
+				item = new ImportBlock(block, attribute, location.Levels.ToArray(), isMember: false, behavior: behavior);
+			}
+			else
+			{
+				var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
+
+				if (!extraction.IsValid)
+					throw new InvalidOperationException(
+						string.Join(Environment.NewLine, extraction.Errors.Select(error => error.Message)));
+
+				item = new ImportBlock(block, extraction.Aspects);
+			}
 
 			//item.OriginalXDataId = xdataId;
 			//item.RegisteredLink = registered;

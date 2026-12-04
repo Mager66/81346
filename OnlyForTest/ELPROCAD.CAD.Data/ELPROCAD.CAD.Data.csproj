@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Analysis\ELPROCAD.Analysis\ELPROCAD.Analysis.csproj" />
+    <ProjectReference Include="..\..\ApplicationResources\ELPROCAD.APP.Core\ELPROCAD.APP.Core.csproj" />
     <ProjectReference Include="..\..\CAD\ELPROCAD.CAD.Library\ELPROCAD.CAD.Library.csproj" />
     <ProjectReference Include="..\..\DataAccess\ELPROCAD.DataAccess\ELPROCAD.DataAccess.csproj" />
   </ItemGroup>

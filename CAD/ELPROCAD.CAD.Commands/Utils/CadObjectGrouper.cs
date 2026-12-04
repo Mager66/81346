@@ -32,5 +32,26 @@ namespace ELPROCAD.CAD.Commands.Utils
 
 			return groupName;
 		}
+
+		internal static void RemoveInsertedObjects(AcDb.Database database, string? groupName, AcDb.ObjectId anchorId, AcDb.ObjectId boundaryId)
+		{
+			using var tr = database.TransactionManager.StartTransaction();
+
+			if (groupName != null)
+			{
+				var groups = (AcDb.DBDictionary)tr.GetObject(
+					database.GroupDictionaryId, AcDb.OpenMode.ForWrite);
+
+				var group = (AcDb.Group)tr.GetObject(
+					groups.GetAt(groupName), AcDb.OpenMode.ForWrite);
+
+				group.Erase();
+			}
+
+			tr.GetObject(boundaryId, AcDb.OpenMode.ForWrite).Erase();
+			tr.GetObject(anchorId, AcDb.OpenMode.ForWrite).Erase();
+
+			tr.Commit();
+		}
 	}
 }

@@ -3,15 +3,15 @@ namespace ELPROCAD.Analysis.Extraction
 	/// <summary>ELPROCAD extraction uses symbol attributes only; no boundary context is consulted.</summary>
 	internal sealed class ElprocadObjectExtractor : IElprocadObjectExtractor
 	{
-		private readonly string _placementTag;
-		private readonly string _designationTag;
+		private readonly string _drawStandard;
+		private readonly IReadOnlyDictionary<string,string> _attributes;
 		private readonly string _separator;
 
-		internal ElprocadObjectExtractor(string profileId, string placementTag, string designationTag, string separator)
+		internal ElprocadObjectExtractor(string profileId, string drawStandard, IReadOnlyDictionary<string,string> attributes, string separator)
 		{
 			ProfileId = profileId;
-			_placementTag = placementTag;
-			_designationTag = designationTag;
+			_drawStandard = drawStandard;
+			_attributes = attributes;
 			_separator = separator;
 		}
 
@@ -51,25 +51,5 @@ namespace ELPROCAD.Analysis.Extraction
 				return value!;
 			}
 		}
-	}
-
-	internal sealed class ExtractedAspect : IExtractedAspect
-	{
-		internal ExtractedAspect(string designation) => Levels = Array.AsReadOnly(new[] { designation });
-		public AspectKind Kind => AspectKind.Location;
-		public AspectStructure Structure => AspectStructure.Flat;
-		public IReadOnlyList<string> Levels { get; }
-	}
-
-	internal sealed class ExtractionResult : IObjectExtractionResult
-	{
-		internal ExtractionResult(IEnumerable<IExtractedAspect> aspects, IEnumerable<(string AttributeTag, string Message)> errors)
-		{
-			Aspects = Array.AsReadOnly(aspects.ToArray());
-			Errors = Array.AsReadOnly(errors.ToArray());
-		}
-		public bool IsValid => Errors.Count == 0;
-		public IReadOnlyList<IExtractedAspect> Aspects { get; }
-		public IReadOnlyList<(string AttributeTag, string Message)> Errors { get; }
-	}
+	}	
 }

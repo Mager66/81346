@@ -1,6 +1,8 @@
 ﻿#if BRX_APP
+using ELPROCAD.CAD.Commands.Utils;
 using AcAp = Bricscad.ApplicationServices;
 using AcDb = Teigha.DatabaseServices;
+using AcEd = Bricscad.EditorInput;
 using AcGe = Teigha.Geometry;
 #endif
 
@@ -11,7 +13,7 @@ namespace ELPROCAD.CAD.Commands.Insertion
 		private const string WhiteboxBlockName = "Whitebox";
 		private const string WhiteboxLineType = "DASHDOT";
 
-		internal AcDb.ObjectId Insert(AcAp.Document doc, AcDb.ObjectId anchorId, AcGe.Point3d lowerRight)
+		internal AcDb.ObjectId? Insert(AcAp.Document doc, AcDb.ObjectId anchorId)
 		{
 			if(doc == null) 
 				throw new ArgumentNullException(nameof(doc));
@@ -27,50 +29,39 @@ namespace ELPROCAD.CAD.Commands.Insertion
 				throw new InvalidOperationException($"Block '{anchor.Name}' is not a Whitebox anchor.");
 
 			var topLeft = anchor.Position;
-
-			if (lowerRight.X <= topLeft.X || lowerRight.Y >= topLeft.Y)
-				throw new ArgumentException("The lower-right point must be below and to the right of the anchor.", nameof(lowerRight));
-
 			var lineTypeId = EnsureLineType(db, tr);
 
-			var blockTable = (AcDb.BlockTable)tr.GetObject(db.BlockTableId, AcDb.OpenMode.ForRead);
+			var ed = doc.Editor;
+			var jig = new BoxJig(topLeft, lineTypeId);
 
-			var modelSpace = (AcDb.BlockTableRecord)tr.GetObject(blockTable[AcDb.BlockTableRecord.ModelSpace], AcDb.OpenMode.ForRead);
+			while (true)
+			{
+				var result = ed.Drag(jig);
+				if (result.Status != AcEd.PromptStatus.OK)
+					return null;
 
-			var boundary = new AcDb.Polyline(vertices: 4);
+				if (jig.HasValidCorner)
+					break;
 
-			boundary.AddVertexAt(
-				index: 0, 
-				pt: new AcGe.Point2d(topLeft.X, topLeft.Y),
-				bulge: 0,
-				startWidth: 0,
-				endWidth: 0);
+				ed.WriteMessage("\nThe corner must be below and to the right of the anchor.");
+			}
 
-			boundary.AddVertexAt(
-				index: 1,
-				pt: new AcGe.Point2d(lowerRight.X, topLeft.Y),
-				bulge: 0,
-				startWidth: 0,
-				0);
+			var lowerRight = jig.LowerRight;
 
-			boundary.AddVertexAt(
-				index: 2,
-				new AcGe.Point2d(lowerRight.X, lowerRight.Y),
-				bulge: 0,
-				startWidth: 0,
-				endWidth: 0);
+			var owner = (AcDb.BlockTableRecord)tr.GetObject(anchor.OwnerId, AcDb.OpenMode.ForWrite);
 
-			boundary.AddVertexAt(
-				index: 3,
-				new AcGe.Point2d(topLeft.X, lowerRight.Y),
-				bulge: 0,
-				startWidth: 0,
-				endWidth: 0);
+			var boundary = new AcDb.Polyline(4);
+			boundary.AddVertexAt(index: 0, pt: new AcGe.Point2d(topLeft.X, topLeft.Y), bulge: 0, startWidth: 0, endWidth: 0);
+			boundary.AddVertexAt(index: 1, pt: new AcGe.Point2d(lowerRight.X, topLeft.Y), bulge: 0, startWidth: 0, endWidth: 0);
+			boundary.AddVertexAt(index: 2, pt: new AcGe.Point2d(lowerRight.X, lowerRight.Y), bulge: 0, startWidth: 0, endWidth: 0);
+			boundary.AddVertexAt(index: 3, pt: new AcGe.Point2d(topLeft.X, lowerRight.Y), bulge: 0, startWidth: 0, endWidth: 0);
 
+			//var blockTable = (AcDb.BlockTable)tr.GetObject(db.BlockTableId, AcDb.OpenMode.ForRead);
+			boundary.Elevation = topLeft.Z;
 			boundary.Closed = true;
 			boundary.LinetypeId = lineTypeId;
 
-			modelSpace.AppendEntity(boundary);
+			owner.AppendEntity(boundary);
 			tr.AddNewlyCreatedDBObject(boundary, true);
 
 			tr.Commit();

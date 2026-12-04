@@ -1,16 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using ELPROCAD.Analysis.Extraction;
+﻿using ELPROCAD.APP.Core.Readers.Model;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
-using ELPROCAD.CAD.Library.CadEntity;
-using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
-using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
-using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
-using FluentValidation.Results;
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
@@ -27,7 +19,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		private readonly IPdsxRepository _pdsx;
 		private readonly IMdbxRepository _mdbx;
 		private readonly CadSymbolLinkReconciler _symbolLinkReconciler;
-		private readonly IElprocadObjectExtractor _extractor;
+		private readonly IObjectExtractor _objektExtractor;
+		private readonly ExtractionProfile _extractionProfile;
 
 		// TODO: Replace legacy BET1 with DES1 when the symbols are migrated.
 		private const string LocationAttributeTag = "BET1";
@@ -38,23 +31,26 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		// Retained for compatibility; per-block copy state lives in ImportBlock.
 		internal Guid? CopiedObjectId { get; set; }
 
-		public AnalysisBlockImporter(IPdsxRepository pdsx, IMdbxRepository mdbx, CadSymbolLinkReconciler symbolLinkReconciler, IElprocadObjectExtractor extractor)
+		public AnalysisBlockImporter(IPdsxRepository pdsx, IMdbxRepository mdbx, CadSymbolLinkReconciler symbolLinkReconciler, 
+			IObjectExtractor objectExtractor, ExtractionProfile extractionProfile)
 		{
 			_pdsx = pdsx ?? throw new ArgumentNullException(nameof(pdsx));
 			_mdbx = mdbx ?? throw new ArgumentNullException(nameof(mdbx));
 			_symbolLinkReconciler = symbolLinkReconciler ?? throw new ArgumentNullException(nameof(symbolLinkReconciler));
-			_extractor = extractor ?? throw new ArgumentNullException(nameof(extractor));
+			_objektExtractor = objectExtractor ?? throw new ArgumentNullException(nameof(objectExtractor));
+			_extractionProfile = extractionProfile ?? throw new ArgumentNullException(nameof(extractionProfile));
 		}
 
 		/// <summary>Imports one sheet, applies CAD presentation changes and reconciles missing links.</summary>
 		public (int CreatedLocations, int ProcessedBlocks, int RemovedSymbolLinks,
-			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors)
+			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors,
+			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock)
 			Import(AcAp.Document doc, SheetAnalysisData result)
 		{
 			ValidateImportInput(doc, result);
 			var context = CreateImportContext(doc, result);
-
-			ReadImportBlocks(doc, result, context);
+			
+			ReadImportBlocks(doc, result, context, whiteboxesByBlock);
 			ValidateTerminalPresentations(doc, context);
 			var groups = GroupLinkedMainSymbols(context);
 			ValidateMainSymbolGroups(groups, context);

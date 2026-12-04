@@ -190,8 +190,16 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			if (item.IsReferenceContact)
 			{
-				var placement = item.Block.GetAttribute(_extractor.PlacementAttributeTag)?.Value ?? "";
-				var referenceText = item.Block.GetAttribute("XREF")?.Value ?? "";
+				var designation = item.Attribute?.Value
+					?? throw new InvalidOperationException("The contact reference has no designation attribute.");
+
+				var placement = _extractionProfile.AttributeMappings.TryGetValue("Location", out var placementTag)
+					? item.Block.GetAttribute(placementTag)?.Value ?? string.Empty
+					: string.Empty;
+
+				var referenceText = _extractionProfile.AttributeMappings.TryGetValue("ReferenceText", out var referenceTag)
+					? item.Block.GetAttribute(referenceTag)?.Value ?? string.Empty
+					: string.Empty;
 
 				var result = existing == null
 					? _mdbx.CadSymbolLink.CreateReferenceContact(
@@ -200,7 +208,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						item.Block.ObjectId.Handle.Value,
 						objectId,
 						item.Block.BlockName,
-						item.Attribute.Value,
+						designation,
 						placement,
 						referenceText,
 						item.Terminals,
@@ -208,7 +216,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					: _mdbx.CadSymbolLink.ReplaceReferenceContact(
 						existing,
 						item.Block.BlockName,
-						item.Attribute.Value,
+						designation,
 						placement,
 						referenceText,
 						item.Terminals,

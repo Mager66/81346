@@ -1,0 +1,125 @@
+[
+	{
+		"schemaVersion": 1,
+		"drawStandard": "elprocadFlat",
+		"profileId": "ELPROCAD",
+		"activeAspects": [ "Location" ],
+		"separator": ".",
+		"aspectRules": [
+			{
+				"aspect": "Location",
+				"structure": "Flat",
+				"sources": [
+					{
+						"scope": "Symbol",
+						"role": "Location",
+						"required": true
+					},
+					{
+						"scope": "Symbol",
+						"role": "Designation",
+						"required": true
+					}
+				]
+			},
+			{
+				"aspect": "Function",
+				"structure": "Flat",
+				"sources": [
+					{
+						"scope": "Symbol",
+						"role": "Function",
+						"required": false
+					}
+				]
+			}
+		],
+		"presentation": {
+			"attributes": [ "REF_DES_1", "LOC" ]
+		},
+		"attributeMappings": [
+			{
+				"role": "Location",
+				"tag": "LOC"
+			},
+			{
+				"role": "Designation",
+				"tag": "REF_DES_1"
+			}
+		]
+	},
+	{
+		"schemaVersion": 1,
+		"drawStandard": "IEC81346",
+		"profileId": "ELPROCAD",
+		"activeAspects": [ "Location", "Function", "Product" ],
+		"separator": ".",
+		"aspectRules": [
+			{
+				"aspect": "Location",
+				"structure": "Hierarchical",
+				"sources": [
+					{
+						"scope": "EnclosingWhiteboxes",
+						"role": "Location",
+						"required": false
+					},
+					{
+						"scope": "Symbol",
+						"role": "Location",
+						"required": false
+					}
+				]
+			},
+			{
+				"aspect": "Function",
+				"structure": "Hierarchical",
+				"sources": [
+					{
+						"scope": "EnclosingWhiteboxes",
+						"role": "Function",
+						"required": false
+					},
+					{
+						"scope": "Symbol",
+						"role": "Function",
+						"required": false
+					}
+				]
+			},
+			{
+				"aspect": "Product",
+				"structure": "Hierarchical",
+				"sources": [
+					{
+						"scope": "EnclosingWhiteboxes",
+						"role": "Product",
+						"required": false
+					},
+					{
+						"scope": "Symbol",
+						"role": "Product",
+						"required": false
+					}
+				]
+			}
+		],
+		"presentation": {
+			"attributes": [ "REF_DES_1", "REF_DES_2", "REF_DES_3" ]
+		},
+		"attributeMappings": [
+			{
+				"role": "Location",
+				"tag": "REF_DES_1"
+			},
+			{
+				"role": "Function",
+				"tag": "REF_DES_2"
+			},
+			{
+				"role": "Product",
+				"tag": "REF_DES_3"
+			}
+		]
+	}
+]

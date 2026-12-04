@@ -45,4 +45,8 @@
 			<Private>false</Private>
 		</Reference>
 	</ItemGroup>
+	
+	<ItemGroup>
+	  <ProjectReference Include="..\..\ApplicationResources\ELPROCAD.APP.Core\ELPROCAD.APP.Core.csproj" />
+	</ItemGroup>
 </Project>

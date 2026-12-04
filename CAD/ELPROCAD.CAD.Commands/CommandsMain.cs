@@ -15,6 +15,14 @@ using System.Data.Common;
 using System.IO;
 using Teigha.DatabaseServices;
 using VistaDB;
+using ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation;
+using ELPROCAD.Analysis.Configuration;
+using ELPROCAD.APP.Core;
+using ELPROCAD.APP.Core.Readers;
+using Microsoft.VisualBasic;
+
+
+
 
 
 
@@ -33,8 +41,9 @@ namespace ELPROCAD.CAD.Commands
 	public sealed class CommandsMain : AcTrx.IExtensionApplication
 	{
 		private static ServiceProvider? _serviceProvider;
+		private ExtractionProfile _extractionProfile;
 
-		const string projectDirectory = @"C:\LEA\81346\TestProject";
+		const string projectDirectory = @"C:\LEA\81346\TestProject\AnalysisTest";
 		private const string WhiteboxBlockPath = @"C:\LEA\81346\CadBlocks\81346\Whitebox.dwg";
 
 
@@ -127,11 +136,26 @@ namespace ELPROCAD.CAD.Commands
 
 			var services = new ServiceCollection();
 
+			services.AddElprocadCore();
+
 			services.AddElprocadDataAccess(connectionStringBuilder.ConnectionString);
 
-			services.AddAnalysisDataAccess(Path.Combine(projectDirectory, "AnalysisTest"));
+			services.AddAnalysisDataAccess(Path.Combine(dbPath));
 
-			_serviceProvider = services.BuildServiceProvider();
+			var provider = services.BuildServiceProvider();
+
+			try
+			{
+				// Load the project profile before making command services available.
+				_ = provider.GetRequiredService<ExtractionProfile>();
+			}
+			catch
+			{
+				provider.Dispose();
+				throw;
+			}
+
+			_serviceProvider = provider;
 
 			using (var scope = _serviceProvider.CreateScope())
 			{
@@ -181,7 +205,7 @@ namespace ELPROCAD.CAD.Commands
 
 		#region Inserts
 
-		[AcTrx.CommandMethod("ELP_INSERT_WHITEBOX", AcTrx.CommandFlags.Modal)]
+		[AcTrx.CommandMethod("ELP_INSERT_WHITEBOX", AcTrx.CommandFlags.Modal | AcTrx.CommandFlags.NoHistory)]
 		public static void InsertWhitebox()
 		{
 			if (_serviceProvider == null)
@@ -222,27 +246,41 @@ namespace ELPROCAD.CAD.Commands
 			var firstPoint = ed.GetPoint(new AcEd.PromptPointOptions("\nSpecify Whitebox upper-left corner: "));
 			if (firstPoint.Status != AcEd.PromptStatus.OK)
 				return;
+
+			var extractionProfile = _serviceProvider.GetRequiredService<ExtractionProfile>();
+			var visibleTags = new HashSet<string>(
+				extractionProfile.PresentationAttributes,
+				StringComparer.OrdinalIgnoreCase);
 			
 			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath);
 
 			var anchorId = inserter.Insert(doc, firstPoint.Value);
 
-			var secondOptions = new AcEd.PromptPointOptions("\nSpecify Whitebox lower-right corner: ")
-			{
-				UseBasePoint = true,
-				BasePoint = firstPoint.Value
-			};
-
-			var secondPoint = ed.GetPoint(secondOptions);
-			if (secondPoint.Status != AcEd.PromptStatus.OK)
+			var boundaryId=new BoxInserter().Insert(doc, anchorId);
+			if (!boundaryId.HasValue)
 				return;
 
-			var boxInserter = new BoxInserter();
+			string? groupName = null;
+			var accepted = false;
 
-			var boundaryId = boxInserter.Insert(doc, anchorId, secondPoint.Value);
+			try
+			{
+				groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId.Value);
 
-			var groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId);
+				accepted = BoxAttributeEditor.Edit(doc.Database, anchorId, visibleTags);
+			}
+			finally
+			{
+				// A new box is kept only after its designations have been saved.
+				if (!accepted)
+					CadObjectGrouper.RemoveInsertedObjects(doc.Database, groupName, anchorId, boundaryId.Value);
+			}
 
+			if(!accepted)
+			{
+				ed.WriteMessage("\nBox insertion cancelled.");
+				return;
+			}
 
 			ed.WriteMessage($"\nWhitebox created and grouped as '{groupName}'.");
 		}
