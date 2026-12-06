@@ -9,7 +9,7 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 {
 	public sealed class SheetAnalysisRunner
 	{
-		public SheetAnalysisData Run(AcDb.Database database, AcDb.ObjectId titleBlockId, string definitionFilePath, double distanceTolerance, double angularToleranceRadians)
+		public SheetAnalysisData Run(AcDb.Database database, AcDb.ObjectId titleBlockId, string definitionFilePath, double distanceTolerance, double angularToleranceRadians, string whiteboxAnchorBlockName)
 		{
 			if (database == null)
 				throw new ArgumentNullException(nameof(database));
@@ -59,7 +59,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			var result = analysisService.Analyze(
 				transaction,
 				spaceId,
-				titleBlock);
+				titleBlock,
+				whiteboxAnchorBlockName);
 
 			transaction.Commit();
 

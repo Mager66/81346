@@ -46,7 +46,7 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			this.gridTolerance = distanceTolerance;
 		}
 
-		public SheetAnalysisData Analyze(AcDb.Transaction transaction, AcDb.ObjectId spaceId, TitleBlockInfo titleBlock)
+		public SheetAnalysisData Analyze(AcDb.Transaction transaction, AcDb.ObjectId spaceId, TitleBlockInfo titleBlock, string whiteboxAnchorBlockName)
 		{
 			if (transaction == null)
 				throw new ArgumentNullException(nameof(transaction));
@@ -57,7 +57,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			var entities = entityReader.Read(
 				transaction,
 				spaceId,
-				titleBlock);
+				titleBlock,
+				whiteboxAnchorBlockName);
 
 			var grid = new SheetGridReader().Read(
 				transaction,
@@ -66,8 +67,26 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 				gridTolerance,
 				out var rulerRoots);
 
-			var blocks = ReadBlocks(transaction, entities, rulerRoots);
-			var polylines = ReadPolylines(transaction, entities);
+			var sheetBlocks = ReadBlocks(transaction, entities, rulerRoots);
+
+			var anchors = sheetBlocks.Where(block => string.Equals(
+				block.BlockName,
+				whiteboxAnchorBlockName,
+				StringComparison.OrdinalIgnoreCase)).ToArray();
+
+			var anchorIds = new HashSet<AcDb.ObjectId>(anchors.Select(anchor => anchor.ObjectId));
+
+			var blocks = sheetBlocks
+				.Where(block => !anchorIds.Contains(block.ObjectId))
+				.ToList();
+
+			var whiteBoxesByBlock = WhiteboxContextReader.Read(
+				transaction,
+				anchors,blocks,entities.PolylineIds,
+				gridTolerance,
+				out var whiteBoxBoundaryIds);
+
+			var polylines = ReadPolylines(transaction, entities, whiteBoxBoundaryIds);
 
 			var junctions = junctionReader.Read(transaction, blocks);
 
@@ -102,7 +121,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 				titleBlock,
 				blocks,
 				polylines,
-				networks)
+				networks,
+				whiteBoxesByBlock)
 			{ Grid = grid };
 		}
 
@@ -130,12 +150,15 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			return blocks;
 		}
 
-		private List<PolylineAnalysisData> ReadPolylines(AcDb.Transaction transaction, SheetEntities entities)
+		private List<PolylineAnalysisData> ReadPolylines(AcDb.Transaction transaction, SheetEntities entities, ISet<AcDb.ObjectId> whiteboxBoundaryIds)
 		{
 			var polylines = new List<PolylineAnalysisData>();
 
 			foreach (var polylineId in entities.PolylineIds)
 			{
+				if(whiteboxBoundaryIds.Contains(polylineId))
+					continue;
+
 				var polyline = polylineReader.Read(
 					transaction,
 					polylineId);

@@ -3,8 +3,8 @@
 		"schemaVersion": 1,
 		"drawStandard": "elprocadFlat",
 		"profileId": "ELPROCAD",
-		"activeAspects": [ "Location" ],
 		"separator": ".",
+		"whiteboxAnchorBlockName": "Whitebox",
 		"aspectRules": [
 			{
 				"aspect": "Location",
@@ -52,7 +52,7 @@
 			},
 			{ 
 				"role": "ContactReferenceDesignation", 
-				"tag": "REF_DES_3" 
+				"tag": "REF_DES_1" 
 			}
 		]
 	},
@@ -60,8 +60,8 @@
 		"schemaVersion": 1,
 		"drawStandard": "IEC81346",
 		"profileId": "ELPROCAD",
-		"activeAspects": [ "Location", "Function", "Product" ],
 		"separator": ".",
+		"whiteboxAnchorBlockName": "Whitebox",
 		"aspectRules": [
 			{
 				"aspect": "Location",
@@ -134,7 +134,7 @@
 			},
 			{ 
 				"role": "ContactReferenceDesignation", 
-				"tag": "REF_DES_3" 
+				"tag": "REF_DES_1" 
 			}
 		]
 	}

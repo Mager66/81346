@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
@@ -51,7 +52,11 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var locations = _mdbx.Location.GetByProjectId(project.Id).ToDictionary(location => location.Id);
 
-			if (locations.Values.Any(location => location.ParentId.HasValue))
+			var usesFlatLocations = _extractionProfile.AspectRules.Any(rule =>
+			string.Equals(rule.Aspect, "Location", StringComparison.OrdinalIgnoreCase) &&
+			rule.Structure == ExtractionStructure.Flat);
+
+			if (usesFlatLocations && locations.Values.Any(location => location.ParentId.HasValue))
 				throw new InvalidOperationException(
 					"The ELPROCAD profile requires flat Location entries. Existing hierarchical data cannot be converted by analysis.");			
 

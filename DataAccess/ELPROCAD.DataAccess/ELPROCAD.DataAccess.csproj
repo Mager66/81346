@@ -32,4 +32,8 @@
 	<PackageReference Include="DevExpress.Xpo" Version="23.2.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApplicationResources\ELPROCAD.APP.Core\ELPROCAD.APP.Core.csproj" />
+  </ItemGroup>
+
 </Project>

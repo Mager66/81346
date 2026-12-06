@@ -6,6 +6,8 @@ using ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.View;
 using Microsoft.Extensions.DependencyInjection;
 using Teigha.Geometry;
 using ELPROCAD.CAD.Data.Analysis.Import;
+using ELPROCAD.APP.Core.Readers.Model;
+
 
 
 
@@ -45,12 +47,15 @@ namespace ELPROCAD.CAD.Commands.Analysis
 
 				var runner = new SheetAnalysisRunner();
 
+				var profile = _serviceProvider.GetRequiredService<ExtractionProfile>();
+
 				var result = runner.Run(
 					doc.Database,
 					titleBlockId,
 					DefinitionFilePath,
 					DistanceTolerance,
-					AngularToleranceRadians);
+					AngularToleranceRadians,
+					profile.WhiteboxAnchorBlockName);
 
 				foreach (var block in result.Blocks)
 				{
@@ -66,7 +71,7 @@ namespace ELPROCAD.CAD.Commands.Analysis
 				using (var scope = _serviceProvider.CreateScope())
 				{
 					var importer = scope.ServiceProvider.GetRequiredService<AnalysisBlockImporter>();
-					var importResult = importer.Import(doc, result);
+					var importResult = importer.Import(doc, result, result.WhiteBoxesByBlock);
 
 					var treeReader = scope.ServiceProvider.GetRequiredService<LocationTreeReader>();
 					var lines = treeReader.ReadLines();
@@ -162,11 +167,20 @@ namespace ELPROCAD.CAD.Commands.Analysis
 				}
 
 				using var scope = _serviceProvider.CreateScope();
+				var profile = scope.ServiceProvider.GetRequiredService<ExtractionProfile>();
+
+				var sheetAnalysis = new SheetAnalysisRunner().Run(
+					doc.Database,
+					titleBlockId,
+					DefinitionFilePath,
+					DistanceTolerance,
+					AngularToleranceRadians,
+					profile.WhiteboxAnchorBlockName);
 
 				var importer = scope.ServiceProvider
 					.GetRequiredService<AnalysisBlockImporter>();
 
-				var result = importer.UpdateReferenceContacts(doc, titleBlockId);
+				var result = importer.UpdateReferenceContacts(doc, titleBlockId, sheetAnalysis.WhiteBoxesByBlock);
 
 				ed.WriteMessage(
 					$"\nReferences updated: {result.Updated}; " +

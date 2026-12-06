@@ -1,8 +1,11 @@
-﻿using ELPROCAD.APP.Core.AppModel.Names;
+﻿using DevExpress.Xpo;
+using ELPROCAD.APP.Core.AppModel.Names;
 using ELPROCAD.APP.Core.Readers;
 using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Data.Analysis.Import;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.DataAccess;
+using ELPROCAD.DataAccess.Contracts.PDSX.Settings;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,17 +14,17 @@ namespace ELPROCAD.CAD.Data.Analysis
 {
 	public static class AnalysisDataBootstrap
 	{
-		public static IServiceCollection AddAnalysisDataAccess(this IServiceCollection services, string projectDirectory)
+		public static IServiceCollection AddAnalysisDataAccess(this IServiceCollection services, string pdsxPath)
 		{
 			if (services == null)
 				throw new ArgumentNullException(nameof(services));
 
-			if (string.IsNullOrWhiteSpace(projectDirectory))
+			var directory = Path.GetDirectoryName(pdsxPath);
+
+			if (string.IsNullOrWhiteSpace(directory))
 				throw new ArgumentException(
 					"A project directory is required.",
-					nameof(projectDirectory));
-
-			var directory = Path.GetFullPath(projectDirectory);
+					nameof(directory));			
 
 			services.AddSingleton<ExtractionProfile>(provider =>
 			{
@@ -45,7 +48,7 @@ namespace ELPROCAD.CAD.Data.Analysis
 			{
 				var initializer = provider.GetRequiredService<IDataAccessInitializer>();
 
-				var repository = initializer.InitializePdsx(Path.Combine(directory, "ELPROCAD.pdsx")); // ToDo: Change to project name
+				var repository = initializer.InitializePdsx(pdsxPath); // ToDo: Change to project name
 
 				// Create the project once for this analysis proof of concept
 				if (repository.Project.GetAll().Count == 0)
@@ -63,6 +66,26 @@ namespace ELPROCAD.CAD.Data.Analysis
 								result.Validation.Errors.Select(
 									error => error.ErrorMessage)));
 					}
+
+					// TODO: Delete all hard coded project data in here for real app
+					var project = repository.Project.GetAll().Single();
+					var key = KnownProjectSettingsKey.ProjectStandard;
+
+					if (repository.ProjectSettings.GetByKey(project.Id, key) == null)
+					{
+						var settingResult = repository.ProjectSettings.Create(
+							project.Id,
+							key,
+							"IEC81346",
+							"Drawing standard for the IEC 81346 test project.");
+
+						if (!settingResult.Validation.IsValid)
+						{
+							throw new InvalidOperationException(string.Join(
+								Environment.NewLine,
+								settingResult.Validation.Errors.Select(error => error.ErrorMessage)));
+						}
+					}
 				}
 				return repository;
 			});
@@ -70,14 +93,15 @@ namespace ELPROCAD.CAD.Data.Analysis
 			services.AddSingleton<IMdbxRepository>(provider =>
 			{
 				var initializer = provider.GetRequiredService<IDataAccessInitializer>();
-
-				return initializer.InitializeMdbx(Path.Combine(directory, "ELPROCAD.mdbx"));
+				var mdbxPath = Path.ChangeExtension(pdsxPath, ".mdbx");
+				return initializer.InitializeMdbx(mdbxPath);
 			});
 
 			services.AddScoped<AnalysisBlockImporter>();
 			services.AddScoped<LocationTreeReader>();
 			services.AddScoped<CadSymbolLinkReconciler>(provider =>
 			new CadSymbolLinkReconciler(provider.GetRequiredService<IMdbxRepository>()));
+			services.AddObjectExtraction();
 
 			return services;
 		}

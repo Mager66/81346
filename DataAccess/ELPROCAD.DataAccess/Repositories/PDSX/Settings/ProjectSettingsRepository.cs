@@ -62,7 +62,7 @@ namespace ELPROCAD.DataAccess.Repositories.PDSX.Settings
 			var result = _create.New(
 				setting,
 				ent => _validator.Validate(ent),
-				CopySetting);
+				CopyNewSetting);
 
 			return (result.Value, result.Validation);
 		}
@@ -92,6 +92,12 @@ namespace ELPROCAD.DataAccess.Repositories.PDSX.Settings
 						nameof(entity.ProjectId), "The setting belongs to another project."));
 
 			return (result.Value, result.Validation);
+		}
+
+		private static void CopyNewSetting(UnitOfWork uow, ProjectSetting source, ProjectSetting target)
+		{
+			target.ProjectId = source.ProjectId;
+			CopySetting(uow, source, target);
 		}
 
 		private static void CopySetting(UnitOfWork uow, ProjectSetting source, ProjectSetting target)

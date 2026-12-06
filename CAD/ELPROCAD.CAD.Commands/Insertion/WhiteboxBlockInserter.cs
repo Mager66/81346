@@ -10,16 +10,17 @@ namespace ELPROCAD.CAD.Commands.Insertion
 {
 	internal sealed class WhiteboxBlockInserter
 	{
-		private const string BlockName = "Whitebox";
+		private readonly string _blockName;
 
 		private readonly string _blockFilePath;
 
-		internal WhiteboxBlockInserter(string blockFilePath)
+		internal WhiteboxBlockInserter(string blockFilePath, string blockName)
 		{
 			if (string.IsNullOrWhiteSpace(blockFilePath))
 				throw new ArgumentException("A Whitebox block file path is required.", nameof(blockFilePath));
 
 			_blockFilePath = blockFilePath;
+			_blockName = blockName;
 		}
 
 		internal AcDb.ObjectId Insert(AcAp.Document document, AcGe.Point3d insertionPoint)
@@ -58,9 +59,9 @@ namespace ELPROCAD.CAD.Commands.Insertion
 
 			var blockTable = (AcDb.BlockTable)tr.GetObject(targetDb.BlockTableId, AcDb.OpenMode.ForRead);
 
-			if(blockTable.Has(BlockName))
+			if(blockTable.Has(_blockName))
 			{
-				var existingId = blockTable[BlockName];
+				var existingId = blockTable[_blockName];
 				tr.Commit();
 				return existingId;
 			}
@@ -73,7 +74,7 @@ namespace ELPROCAD.CAD.Commands.Insertion
 				allowCPConversion: true,
 				password: string.Empty);
 
-			var importedId = targetDb.Insert(BlockName, sourceDb, preserveSourceDatabase: true);
+			var importedId = targetDb.Insert(_blockName, sourceDb, preserveSourceDatabase: true);
 
 			tr.Commit();
 

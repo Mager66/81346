@@ -20,8 +20,9 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
     public sealed partial class AnalysisBlockImporter
     {
 		/// <summary>Updates XREF on registered reference contacts on the selected sheet.</summary>
-		public (int Updated, int Unchanged, IReadOnlyList<string> Errors) UpdateReferenceContacts(AcAp.Document doc, AcDb.ObjectId titleBlockId,
-			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes)
+		public (int Updated, int Unchanged, IReadOnlyList<string> Errors) UpdateReferenceContacts(
+			AcAp.Document doc, AcDb.ObjectId titleBlockId,
+			IReadOnlyDictionary<AcDb.ObjectId,	IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock)
 		{
 			if (doc == null)
 				throw new ArgumentNullException(nameof(doc));
@@ -135,12 +136,17 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 							"The symbol role has changed. Analyze again.");
 					}
 
+					var placement = _extractionProfile.AttributeMappings.TryGetValue("Location", out var placementTag) &&
+						attributes.TryGetValue(placementTag, out var placementAttribute)
+						? placementAttribute.TextString
+						: string.Empty;
+
 					if (reference != null && (!string.Equals(
 						definition.Name,
 						reference.BlockName,
 						StringComparison.OrdinalIgnoreCase) ||
 						designation != reference.Designation ||
-						Value(_objektExtractor.PlacementAttributeTag) != reference.Placement))
+						placement != reference.Placement))
 					{
 						throw new InvalidOperationException(
 							"The reference symbol differs from its stored analysis. Analyze again.");
@@ -189,9 +195,17 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 							.GetByProjectId(project.Id)
 							.ToDictionary(x => x.Id);
 
-						if (entity.ProjectId != project.Id ||	!entity.LocationId.HasValue || !SamePath(
-							ExtractLocationLevels(attributes.Values.Select(x => (x.Tag, (string?)x.TextString))),
-							ReadPath(entity.LocationId.Value, locations)))
+						var enclosingWhiteboxes = whiteBoxesByBlock.TryGetValue(id, out var boxes)
+							? boxes
+							: Array.Empty<IReadOnlyList<(string Tag, string? Value)>>();
+
+						if (entity.ProjectId != project.Id ||	
+							!entity.LocationId.HasValue || 
+							!SamePath(
+								ExtractLocationLevels(attributes.Values
+							.Select(attribute=>(attribute.Tag, (string?)attribute.TextString)).ToArray(),
+							enclosingWhiteboxes),
+								ReadPath(entity.LocationId.Value, locations)))
 						{
 							throw new InvalidOperationException(
 								"The symbol designation differs from the database. Analyze again.");
@@ -219,7 +233,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				}
 				catch (Exception exception)
 				{
-					errors.Add($"Block {link.BlockHandle:X}, " + $"{_objektExtractor.DesignationAttributeTag}='{designation}': " + exception.Message);
+					errors.Add($"Block {link.BlockHandle:X}, designation='{designation}': {exception.Message}");
 				}
 			}
 			return (updated, unchanged, errors.AsReadOnly());

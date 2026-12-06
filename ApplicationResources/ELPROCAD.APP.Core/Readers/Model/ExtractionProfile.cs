@@ -10,9 +10,12 @@
 
 		public IReadOnlyList<ExtractionAspectRule> AspectRules { get; }
 
+		public string WhiteboxAnchorBlockName { get; }
+
 		internal ExtractionProfile(string drawStandard, string profileId, string separator,
 			IReadOnlyDictionary<string, string> attributeMappings, IReadOnlyList<string> presentationAttributes,
-			IReadOnlyList<ExtractionAspectRule> aspectRules)
+			IReadOnlyList<ExtractionAspectRule> aspectRules,
+			string whiteboxAnchorBlockName)
 		{
 			DrawStandard = drawStandard;
 			ProfileId = profileId;
@@ -20,6 +23,7 @@
 			AttributeMappings = attributeMappings;
 			PresentationAttributes = presentationAttributes;
 			AspectRules = aspectRules;
+			WhiteboxAnchorBlockName = whiteboxAnchorBlockName;
 		}
 	}
 }

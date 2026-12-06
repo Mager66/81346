@@ -43,14 +43,14 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 		/// <summary>Imports one sheet, applies CAD presentation changes and reconciles missing links.</summary>
 		public (int CreatedLocations, int ProcessedBlocks, int RemovedSymbolLinks,
-			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors,
+			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors)
+			Import(AcAp.Document doc, SheetAnalysisData result,
 			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock)
-			Import(AcAp.Document doc, SheetAnalysisData result)
 		{
 			ValidateImportInput(doc, result);
 			var context = CreateImportContext(doc, result);
 			
-			ReadImportBlocks(doc, result, context, whiteboxesByBlock);
+			ReadImportBlocks(doc, result, context, whiteBoxesByBlock);
 			ValidateTerminalPresentations(doc, context);
 			var groups = GroupLinkedMainSymbols(context);
 			ValidateMainSymbolGroups(groups, context);

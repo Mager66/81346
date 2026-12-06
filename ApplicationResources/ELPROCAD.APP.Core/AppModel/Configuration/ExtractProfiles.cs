@@ -30,7 +30,8 @@ namespace ELPROCAD.APP.Core.AppModel.Configuration
 				"profileId",
 				"separator",
 				"attributeMappings",
-				"aspectRules"
+				"aspectRules",
+				"whiteboxAnchorBlockName"
 			};
 
 			if (profile.Element("presentation") != null)
@@ -50,13 +51,19 @@ namespace ELPROCAD.APP.Core.AppModel.Configuration
 			var attributeMappings = ReadAttributeMappings(settings["attributeMappings"]);
 			var aspectRules = ReadAspectRules(settings["aspectRules"], attributeMappings);
 
+			var whiteboxAnchorBlockName = ReadString(settings["whiteboxAnchorBlockName"]).Trim();
+
+			if (whiteboxAnchorBlockName.Length == 0)
+				throw new FormatException("'whiteboxAnchorBlockName' must contain a block name.");
+
 			return new ExtractionProfile(
 				ReadString(settings["drawStandard"]),
 				ReadString(settings["profileId"]),
 				separator,
 				attributeMappings,				
 				ReadPresentationAttributes(profile),
-				aspectRules);
+				aspectRules,
+				whiteboxAnchorBlockName);
 		}
 
 		/// <summary>

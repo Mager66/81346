@@ -9,7 +9,7 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 	{
 		private const string BlockPrefix = "EPCB";
 
-		public SheetEntities Read(AcDb.Transaction transaction, AcDb.ObjectId spaceId, TitleBlockInfo titleBlock)
+		public SheetEntities Read(AcDb.Transaction transaction, AcDb.ObjectId spaceId, TitleBlockInfo titleBlock, string whiteboxAnchorBlockName)
 		{
 			if (titleBlock == null)
 				throw new ArgumentNullException(nameof(titleBlock));
@@ -35,8 +35,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 					var definition = (AcDb.BlockTableRecord)transaction.GetObject(
 						definitionId, AcDb.OpenMode.ForRead);
 
-					if (definition.Name.StartsWith(
-						BlockPrefix, StringComparison.OrdinalIgnoreCase))
+					if (definition.Name.StartsWith(BlockPrefix, StringComparison.OrdinalIgnoreCase) ||
+						string.Equals(definition.Name, whiteboxAnchorBlockName, StringComparison.OrdinalIgnoreCase))
 					{
 						blockIds.Add(entityId);
 					}

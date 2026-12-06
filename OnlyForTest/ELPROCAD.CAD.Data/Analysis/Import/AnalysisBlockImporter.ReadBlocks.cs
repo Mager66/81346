@@ -118,6 +118,18 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			}
 			else
 			{
+				var symbolTags = new HashSet<string>(attributes.Select(attribute => attribute.Tag), StringComparer.OrdinalIgnoreCase);
+				var missingTags = _extractionProfile.AspectRules
+					.SelectMany(rule => rule.Sources)
+					.Where(source => source.Scope == APP.Core.Readers.Model.ExtractionSourceScope.Symbol)
+					.Select(source => _extractionProfile.AttributeMappings[source.Role])
+					.Distinct(StringComparer.OrdinalIgnoreCase)
+					.Where(tag => !symbolTags.Contains(tag))
+					.ToArray();
+
+				if (missingTags.Length > 0)
+					throw new InvalidOperationException($"The symbol is missing configured attributes: {string.Join(", ", missingTags)}.");				
+
 				var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
 
 				if (!extraction.IsValid)

@@ -48,7 +48,6 @@ namespace ELPROCAD.DataAccess
 				typeof(OpeningProgram),
 				typeof(FileFormatProgram),
 				typeof(BlockGroup),
-				typeof(BlockGroup),
 				typeof(BlockNameRule),
 				typeof(ProjectSetting)
 			},

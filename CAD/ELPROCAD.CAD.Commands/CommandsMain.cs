@@ -3,7 +3,6 @@ using ELPROCAD.CAD.Commands.Insertion;
 using ELPROCAD.CAD.Commands.Utils;
 using ELPROCAD.CAD.Data;
 using ELPROCAD.CAD.Data.Analysis;
-using ELPROCAD.CAD.Data.CRUD.Classification;
 using ELPROCAD.CAD.Data.Model.Tests;
 using ELPROCAD.CAD.Data.Provider;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
@@ -13,17 +12,10 @@ using ELPROCAD.DataAccess.Repositories.PDSX;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
 using System.IO;
-using Teigha.DatabaseServices;
 using VistaDB;
 using ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation;
-using ELPROCAD.Analysis.Configuration;
 using ELPROCAD.APP.Core;
-using ELPROCAD.APP.Core.Readers;
-using Microsoft.VisualBasic;
-
-
-
-
+using ELPROCAD.APP.Core.Readers.Model;
 
 
 #if BRX_APP
@@ -41,7 +33,7 @@ namespace ELPROCAD.CAD.Commands
 	public sealed class CommandsMain : AcTrx.IExtensionApplication
 	{
 		private static ServiceProvider? _serviceProvider;
-		private ExtractionProfile _extractionProfile;
+		private readonly ExtractionProfile _extractionProfile;
 
 		const string projectDirectory = @"C:\LEA\81346\TestProject\AnalysisTest";
 		private const string WhiteboxBlockPath = @"C:\LEA\81346\CadBlocks\81346\Whitebox.dwg";
@@ -127,26 +119,15 @@ namespace ELPROCAD.CAD.Commands
 			Directory.CreateDirectory(projectDirectory);
 			var dbPath = Path.Combine(projectDirectory, "ELPROCAD.pdsx");
 
-			var connectionStringBuilder = new DbConnectionStringBuilder
-			{
-				["XpoProvider"] = "VistaDB6",
-				["Data Source"] = dbPath,
-				["Open Mode"] = VistaDBDatabaseOpenMode.MultiProcessReadWrite.ToString()
-			};
-
 			var services = new ServiceCollection();
-
 			services.AddElprocadCore();
-
-			services.AddElprocadDataAccess(connectionStringBuilder.ConnectionString);
-
-			services.AddAnalysisDataAccess(Path.Combine(dbPath));
+			services.AddAnalysisDataAccess(dbPath);
 
 			var provider = services.BuildServiceProvider();
 
 			try
 			{
-				// Load the project profile before making command services available.
+				// Load the project profile before publishing the service provider.
 				_ = provider.GetRequiredService<ExtractionProfile>();
 			}
 			catch
@@ -155,38 +136,8 @@ namespace ELPROCAD.CAD.Commands
 				throw;
 			}
 
-			_serviceProvider = provider;
-
-			using (var scope = _serviceProvider.CreateScope())
-			{
-				var reconciler = scope.ServiceProvider.GetRequiredService<CadSymbolLinkReconciler>();
-			}
-
-			using (var scope = _serviceProvider.CreateScope())
-			{
-				try
-				{
-					scope.ServiceProvider
-						.GetRequiredService<DatabaseInitializer>()
-						.Initialize();
-				}
-				catch (Exception ex)
-				{
-
-				}
-			}
+			_serviceProvider = provider;			
 		}
-
-		//[AcTrx.CommandMethod("TestValidations")]
-		//public static void TestValidations()
-		//{
-		//	var queryMain = _serviceProvider?.GetRequiredService<QueryMainClassification>();
-
-		//	queryMain.Create(abbrevation: "ABC", tooltip: "Kurres tips!", image: "");
-
-		//	var win = new MainWindow(queryMain);
-		//	AcAp.Application.ShowModelessWindow(AcAp.Application.MainWindow.Handle, win);
-		//}
 
 		[AcTrx.CommandMethod("TEST_POCO")]
 		public static void TestPoco()
@@ -251,8 +202,9 @@ namespace ELPROCAD.CAD.Commands
 			var visibleTags = new HashSet<string>(
 				extractionProfile.PresentationAttributes,
 				StringComparer.OrdinalIgnoreCase);
-			
-			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath);
+
+			var profile = _serviceProvider.GetRequiredService<ExtractionProfile>();
+			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath, profile.WhiteboxAnchorBlockName);
 
 			var anchorId = inserter.Insert(doc, firstPoint.Value);
 
