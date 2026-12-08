@@ -70,6 +70,7 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 			switch(kind)
 			{
 				case ProjectTreeNodeKind.Locations:
+				case ProjectTreeNodeKind.Functions:
 				case ProjectTreeNodeKind.Documents:
 					if (entityId.HasValue)					
 						throw new ArgumentException("A grouping node must not reference an entity.", nameof(entityId));
@@ -77,6 +78,7 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 					break;
 
 				case ProjectTreeNodeKind.Location:
+				case ProjectTreeNodeKind.Function:
 				case ProjectTreeNodeKind.Document:
 				case ProjectTreeNodeKind.Sheet:
 					if (!entityId.HasValue || entityId.Value == Guid.Empty)					

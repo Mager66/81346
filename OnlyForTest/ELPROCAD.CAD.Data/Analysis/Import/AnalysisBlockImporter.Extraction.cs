@@ -28,19 +28,43 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		}
 
 		/// <summary>
-		/// ELPROCAD retains its separate placement and designation attributes.
-		/// Verify the live values instead of writing the combined database designation into BET1.
+		/// Verifies the saved aspect paths and checks that the symbol still matches its snapshot.
 		/// </summary>
-		private void VerifyLocationAttributes(AcAp.Document doc, ImportBlock item, IReadOnlyList<string> levels)
+		private void VerifyResolvedAspects(
+			AcAp.Document doc,
+			ImportBlock item,
+			Guid objectId,
+			ImportContext context,
+			IReadOnlyDictionary<AspectKind, IReadOnlyDictionary<Guid, string[]>> currentAspectPaths)
 		{
-			if (!SamePath(item.RequestedLevels, levels))
-				throw new InvalidOperationException("The stored Location differs from the extracted symbol designation. Analyze again.");
-			using var transaction = doc.Database.TransactionManager.StartOpenCloseTransaction();
-			if (!MatchesCapturedLocation(transaction, item))
-				throw new InvalidOperationException("The placement or designation attributes changed during analysis. Analyze again.");
+			var entity = _mdbx.EngineeringObject.GetById(objectId)
+				?? throw new InvalidOperationException("The resolved engineering object no longer exists.");
+
+			// Member paths were validated during resolution. An unchanged member
+			// can follow a designation change applied by its main symbol.
+			if (!item.IsMember)
+			{
+				foreach (var aspect in item.Aspects.Where(aspect => aspect.Levels.Count > 0))
+				{
+					var store = context.AspectStores[aspect.Kind];
+					var currentPaths = currentAspectPaths[aspect.Kind];
+
+					var expected = RebaseAspectPath(aspect.Levels, context.OriginalAspectPaths[aspect.Kind], currentPaths);
+
+					var assigned = ReadAssignedAspectPath(entity, store, currentPaths);
+
+					if (!SamePath(expected, assigned))
+						throw new InvalidOperationException($"The saved {aspect.Kind} path differs from the analyzed symbol.");
+				}
+			}
+
+			using var tr = doc.Database.TransactionManager.StartOpenCloseTransaction();
+
+			if(!MatchesCapturedAspectAttributes(tr, item))
+				throw new InvalidOperationException("The symbol's aspect attributes changed during analysis. Analyze again.");
 		}
 
-		private bool MatchesCapturedLocation(AcDb.Transaction transaction, ImportBlock item)
+		private bool MatchesCapturedAspectAttributes(AcDb.Transaction transaction, ImportBlock item)
 		{
 			var block = transaction.GetObject(item.Block.ObjectId, AcDb.OpenMode.ForRead) as AcDb.BlockReference;
 			if (block == null) 

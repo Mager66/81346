@@ -49,10 +49,22 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			internal Dictionary<AcDb.ObjectId, string> Designations { get; } = new();
 
+			internal Dictionary<AspectKind, AspectStore> AspectStores { get; }
+
+			internal Dictionary<AspectKind, IReadOnlyDictionary<Guid, string[]>> OriginalAspectPaths {  get; }
+
 			internal IBlockNameClassifier Classifier { get; }
 
+			internal HashSet<AcDb.ObjectId> MissingMasterBlocks { get; } = new();
+
+			internal Func<string, SheetAnalysisData?> ReadOtherSheet { get; }
+
+			internal Dictionary<Guid, SheetAnalysisData?> OtherSheets { get; } = new();
+
 			internal ImportContext(Guid projectId, IDocument document, ISheet sheet,
-				IReadOnlyDictionary<Guid, ILocation> locations, IBlockNameClassifier classifier)
+				IReadOnlyDictionary<Guid, ILocation> locations, IBlockNameClassifier classifier,
+				Dictionary<AspectKind, AspectStore> aspectStores,
+				Func<string, SheetAnalysisData?> readOtherSheet)
 			{
 				ProjectId = projectId;
 				Document = document;
@@ -61,6 +73,10 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				OriginalPaths = locations.Values.ToDictionary(location => location.Id,
 					location => ReadPath(location.Id, locations));
 				Classifier = classifier	?? throw new ArgumentNullException(nameof(classifier));
+
+				AspectStores = aspectStores;
+				OriginalAspectPaths = aspectStores.ToDictionary(entry => entry.Key, entry => entry.Value.ReadPaths(projectId));
+				ReadOtherSheet = readOtherSheet;
 			}
 
 			internal void Fail(AcDb.ObjectId blockId, string message)
@@ -80,10 +96,13 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		{
 			internal IReadOnlyList<IExtractedAspect> Aspects { get; } = Array.Empty<IExtractedAspect>();
 
-			internal ImportBlock(CadBlock block, IReadOnlyList<IExtractedAspect> aspects)
+			internal Dictionary<AspectKind, IReadOnlyList<string>> OriginalAspectPaths { get; } = new();
+
+			internal ImportBlock(CadBlock block, IReadOnlyList<IExtractedAspect> aspects, bool isPhysicalMember = false)
 			{
 				Block = block;
 				Aspects = aspects;
+				IsMember = isPhysicalMember;
 
 				// Existing Location consumers use this view of the complete extraction result.
 				RequestedLevels = aspects
@@ -91,13 +110,11 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					?.Levels.ToArray() ?? Array.Empty<string>();
 			}
 
-			internal ImportBlock(CadBlock block, CadAttribute attribute, string[] requestedLevels, bool isMember, AnalysisBehavior behavior)
-			{
-				Block = block;
-				Attribute = attribute;
-				RequestedLevels = requestedLevels;
-				IsMember = isMember;
-				IsReferenceContact = behavior == AnalysisBehavior.ContactReference;
+			internal ImportBlock(CadBlock block, CadAttribute designationAttribute, IReadOnlyList<IExtractedAspect> aspects) : this(block, aspects)
+			{				
+				Attribute = designationAttribute;
+				IsReferenceContact = true;
+				IsMember = true;
 			}
 
 			internal CadBlock Block { get; }
@@ -126,6 +143,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			internal Guid? SourceLocationId { get; set; }
 
 			internal string[] OriginalLevels { get; set; } = Array.Empty<string>();
+
+			internal bool IsPhysicalMember => IsMember && !IsReferenceContact;
 		}
 	}
 }

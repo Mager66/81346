@@ -9,6 +9,8 @@
 		Location = 1,
 		Documents = 2,
 		Document = 3,
-		Sheet = 4
+		Sheet = 4,
+		Functions = 5,
+		Function = 6,
 	}
 }

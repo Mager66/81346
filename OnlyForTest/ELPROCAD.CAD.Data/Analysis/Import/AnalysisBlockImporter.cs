@@ -42,13 +42,16 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		}
 
 		/// <summary>Imports one sheet, applies CAD presentation changes and reconciles missing links.</summary>
-		public (int CreatedLocations, int ProcessedBlocks, int RemovedSymbolLinks,
-			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors)
-			Import(AcAp.Document doc, SheetAnalysisData result,
-			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock)
+		public (int CreatedLocations, int ProcessedBlocks, int RemovedSymbolLinks, IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors)
+			Import(
+			AcAp.Document doc,
+			SheetAnalysisData result,
+			IReadOnlyDictionary<AcDb.ObjectId, 
+			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock,
+			Func<string, SheetAnalysisData?> readOtherSheet)
 		{
 			ValidateImportInput(doc, result);
-			var context = CreateImportContext(doc, result);
+			var context = CreateImportContext(doc, result, readOtherSheet);
 			
 			ReadImportBlocks(doc, result, context, whiteBoxesByBlock);
 			ValidateTerminalPresentations(doc, context);
@@ -67,6 +70,13 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			var createdLocations = finalLocations.Keys.Count(id => !context.OriginalLocations.ContainsKey(id));
 
 			return (createdLocations, processedBlocks, removedLinks, context.Errors.AsReadOnly());
+		}
+
+		private static bool SamePath(IEnumerable<string> first, IEnumerable<string> second)
+		{
+			return first.SequenceEqual(
+				second,
+				StringComparer.OrdinalIgnoreCase);
 		}
 	}
 }

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
@@ -28,7 +30,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			return context.Items
 				.Where(item => !context.FailedBlocks.Contains(item.Block.ObjectId) &&
 					!item.IsMember && item.LinkedObjectId.HasValue)
-				.GroupBy(item => item.SourceLocationId!.Value)
+				.GroupBy(item => item.LinkedObjectId!.Value)
 				.OrderBy(group => group.First().OriginalLevels.Length)
 				.ThenBy(group => group.Key)
 				.ToList();
@@ -97,6 +99,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			}
 
 		}
+
+
 		private void ApplyLinkedMainSymbols(List<IGrouping<Guid, ImportBlock>> groups, ImportContext context)
 		{
 			// Pass 2: apply explicit changes, processing ancestors first.
@@ -109,30 +113,30 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				{
 					var changed = group.FirstOrDefault(item => !SamePath(item.RequestedLevels, item.OriginalLevels));
 
-					if (changed != null)
+					var changesByAspect = group
+						.SelectMany(item => item.Aspects
+						.Where(aspect => aspect.Levels.Count > 0 &&
+						(!item.OriginalAspectPaths.TryGetValue(aspect.Kind, out var original) ||
+						!SamePath(aspect.Levels, original))))
+						.GroupBy(aspect => aspect.Kind);
+
+					foreach (var changes in changesByAspect)
 					{
-						var targetLevels = RebaseParentPath(
-							changed.RequestedLevels,
-							context.OriginalPaths);
+						var kind = changes.Key;
+						var requested = changes.First().Levels;
 
-						var update = UpdateLinkedLocation(
-							changed.LinkedObjectId!.Value,
-							context.ProjectId,
-							targetLevels);
+						if (changes.Any(aspect => !SamePath(aspect.Levels, requested)))
+							throw new InvalidOperationException($"Main symbols request different {kind} paths for the same object.");
 
-						if (!update.Validation.IsValid)
-						{
-							var message = string.Join(
+						var store = context.AspectStores[kind];
+						var target = RebaseAspectPath(requested, originalPaths: context.OriginalAspectPaths[kind], currentPaths: store.ReadPaths(context.ProjectId));
+
+						var validation = store.UpdateLinkedPath(group.Key, context.ProjectId, target);
+
+						if (!validation.IsValid)
+							throw new InvalidOperationException(string.Join(
 								Environment.NewLine,
-								update.Validation.Errors
-									.Select(error => error.ErrorMessage)
-									.Distinct());
-
-							foreach (var item in group)
-								context.Fail(item.Block.ObjectId, message);
-
-							continue;
-						}
+								validation.Errors.Select(error => error.ErrorMessage).Distinct()));
 					}
 
 					foreach (var item in group)
@@ -149,32 +153,50 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			}
 
 		}
+
+
 		private void ImportUnlinkedMainSymbols(ImportContext context)
 		{
 			// Import previously unlinked main symbols after existing identities.
 			foreach (var item in context.Items
 				.Where(item => !item.IsMember && !item.LinkedObjectId.HasValue)
-				.OrderBy(item => item.RequestedLevels.Length)
+				.OrderBy(item => item.Aspects.Select(aspect => aspect.Levels.Count).DefaultIfEmpty(0).Min())
 				.ThenBy(item => item.Block.ObjectId.Handle.Value))
 			{
 				if (context.FailedBlocks.Contains(item.Block.ObjectId))
 					continue;
 				try
 				{
-					var levels = RebaseParentPath(
-						item.RequestedLevels,
-						context.OriginalPaths);
+					var requestedPaths = new Dictionary<AspectKind, IReadOnlyList<string>>();
 
-					var location = ResolveLocationPath(
-						context.ProjectId,
-						levels,
-						createMissing: true);
+					foreach (var aspect in item.Aspects)
+					{
+						if (aspect.Levels.Count == 0)
+							continue;
 
-					// Reuse the object for this designation, or create it when absent.
-					var entity = GetOrCreateObject(context.ProjectId, location.Id);
+						if (!context.AspectStores.TryGetValue(aspect.Kind, out var store))
+							throw new InvalidOperationException($"Aspect '{aspect.Kind}' has no registered store.");
 
-					item.SourceLocationId = location.Id;
-					context.ResolvedObjects[item.Block.ObjectId] = entity.Id;
+						requestedPaths.Add(aspect.Kind, RebaseAspectPath(
+							aspect.Levels,
+							context.OriginalAspectPaths[aspect.Kind],
+							store.ReadPaths(context.ProjectId)));
+					}
+
+					if (requestedPaths.Count == 0)
+						throw new InvalidOperationException("The main symbol has no aspect path.");
+
+					var entity = _mdbx.EngineeringObject.New(context.ProjectId);
+
+					foreach (var request in requestedPaths)
+					{
+						var store = context.AspectStores[request.Key];
+						var nodeId = store.ResolveOrCreateNodeId(context.ProjectId, request.Value);
+						store.AssignNodeId(entity, nodeId);
+					}
+
+					var created = Require(_mdbx.EngineeringObject.Create(entity));
+					context.ResolvedObjects[item.Block.ObjectId] = created.Id;
 				}
 				catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
 				{

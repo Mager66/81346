@@ -66,5 +66,31 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 
 			return result;
 		}
+
+		public SheetAnalysisData? RunBySheetNo(AcDb.Database database, string sheetNo, string definitionFilePath, double distanceTolerance, double angularToleranceRadians, string whiteboxAnchorBlockName)
+		{
+			AcDb.ObjectId titleBlockId;
+
+			using (var transaction = database.TransactionManager.StartOpenCloseTransaction())
+			{
+				var matches = new TitleBlockReader()
+					.ReadAll(transaction, database)
+					.Where(title => string.Equals(
+						title.SheetNo, sheetNo, StringComparison.OrdinalIgnoreCase))
+					.ToArray();
+
+				if (matches.Length == 0)
+					return null;
+
+				if (matches.Length > 1)
+					throw new InvalidOperationException($"Multiple title blocks have sheet number '{sheetNo}'.");
+
+				titleBlockId = matches[0].ObjectId;
+			}
+
+			return Run(
+				database, titleBlockId, definitionFilePath,
+				distanceTolerance, angularToleranceRadians, whiteboxAnchorBlockName);
+		}
 	}
 }

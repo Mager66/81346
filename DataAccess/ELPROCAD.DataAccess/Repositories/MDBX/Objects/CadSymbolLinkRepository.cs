@@ -12,6 +12,8 @@ using ELPROCAD.DataAccess.Models.MDBX.Terminals;
 using ELPROCAD.DataAccess.Validation;
 using ELPROCAD.DataAccess.Validation.MDBX.Objects;
 using FluentValidation.Results;
+using System.Runtime.Serialization.Json;
+using System.Text;
 
 namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 {
@@ -219,7 +221,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 		/// </summary>
 		public (ICadSymbolLink? Value, ValidationResult Validation) ReplaceTerminals(
 			ICadSymbolLink symbol, IReadOnlyList<(string Tag, string Designation)> terminals,
-			(double X, double Y, double Z, string? Column, string? Row)? position = null)
+			(double X, double Y, double Z, string? Column, string? Row)? position = null,
+			Guid? destinationSheetId = null)
 		{
 			if (symbol == null) 
 				throw new ArgumentNullException(nameof(symbol));
@@ -242,6 +245,9 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 				_ => SymbolTerminalReplacement.ValidateInput(values),
 				(uow, source, target) =>
 				{
+					if (destinationSheetId.HasValue)
+						target.SheetId = destinationSheetId.Value;
+
 					replacement.Stage(uow, target);
 
 					ApplyPosition(target, position);
@@ -251,7 +257,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 				},
 				(uow, existing) =>
 				{
-					var references = ValidateReferences(uow, existing);
+					var references = ValidateDestinationSheet(uow, existing, destinationSheetId);
 					return references.IsValid ? replacement.Prepare(uow, existing, values) : references;
 				});
 			return (result.Value, result.Validation);
@@ -330,7 +336,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			string placement,
 			string referenceText,
 			IReadOnlyList<(string Tag, string Designation)> slots,
-			(double X, double Y, double Z, string? Column, string? Row)? position = null)
+			(double X, double Y, double Z, string? Column, string? Row)? position = null,
+			Guid? destinationSheetId = null)
 		{
 			if (symbol == null)
 				throw new ArgumentNullException(nameof(symbol));
@@ -351,7 +358,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 				placement,
 				referenceText,
 				slots,
-				position);
+				position,
+				destinationSheetId);
 		}
 
 		private (ICadSymbolLink? Value, ValidationResult Validation) SaveReferenceContact(
@@ -362,7 +370,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			string placement,
 			string referenceText,
 			IReadOnlyList<(string Tag, string Designation)> slots,
-			(double X, double Y, double Z, string? Column, string? Row)? position = null)
+			(double X, double Y, double Z, string? Column, string? Row)? position = null,
+			Guid? destinationSheetId = null)
 		{
 			var positionValidation = ValidatePosition(position);
 
@@ -410,6 +419,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			{
 				if (isNew)
 					CopyLink(uow, source, target);
+				else if (destinationSheetId.HasValue)
+					target.SheetId = destinationSheetId.Value;
 
 				ApplyPosition(target, position);
 
@@ -430,7 +441,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 					input,
 					entity => _validator.Validate(entity),
 					Copy,
-					ValidateReferences);
+					(uow, existing) => ValidateDestinationSheet(uow, existing, destinationSheetId));
 
 			return (result.Value, result.Validation);
 		}
@@ -602,6 +613,67 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			string SheetNo,
 			string? Column,
 			string? Row)> GetReferenceTargets(Guid symbolLinkId) => _read.GetReferenceTargets(symbolLinkId);
+
+		private static ValidationResult ValidateDestinationSheet(UnitOfWork uow, CadSymbolLink existing, Guid? destinationSheetId)
+		{
+			var validation = ValidateReferences(uow, existing);
+
+			if (!validation.IsValid ||
+				!destinationSheetId.HasValue ||
+				destinationSheetId.Value == existing.SheetId)
+			{
+				return validation;
+			}
+
+			var destination = uow.GetObjectByKey<Sheet>(destinationSheetId.Value);
+
+			if (destination == null || destination.DocumentId != existing.DocumentId)
+			{
+				return ValidationResults.Failure(
+					nameof(ICadSymbolLink.SheetId),
+					"The destination sheet must exist in the symbol's document.");
+			}
+
+			DependencyVersions.Touch(uow, new VersionedEntity[] { destination });
+			return validation;
+		}
+
+		public IReadOnlyDictionary<string, string>? ReadDesignationValues(ICadSymbolLink symbol)
+		{
+			var json = symbol.DesignationValuesJson;
+			if (json == null)
+				return null;
+
+			using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+			var values = (Dictionary<string, string>)CreateDesignationSerializer().ReadObject(stream)!;
+
+			return new Dictionary<string, string>(values, StringComparer.OrdinalIgnoreCase);
+		}
+
+		public ValidationResult SaveDesignationValues(ICadSymbolLink symbol, IReadOnlyDictionary<string, string> values)
+		{
+			using var stream = new MemoryStream();
+			CreateDesignationSerializer().WriteObject(
+				stream, values.ToDictionary(entry => entry.Key, entry => entry.Value));
+
+			var input = new CadSymbolLink
+			{
+				Id = symbol.Id,
+				LoadedVersion = symbol.LoadedVersion,
+				DesignationValuesJson = Encoding.UTF8.GetString(stream.ToArray())
+			};
+
+			return _update.Save(
+				input,
+				_ => new ValidationResult(),
+				(_, source, target) => target.DesignationValuesJson = source.DesignationValuesJson,
+				ValidateReferences).Validation;
+		}
+
+		private static DataContractJsonSerializer CreateDesignationSerializer() =>
+			new DataContractJsonSerializer(
+				typeof(Dictionary<string, string>),
+				new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
 	}
 }
 

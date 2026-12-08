@@ -16,7 +16,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 		public ProjectExplorerReader(IMdbxRepository mdbx, Guid projectId)
 		{
 			_mdbx = mdbx ?? throw new ArgumentNullException(nameof(mdbx));
-			if(projectId == Guid.Empty)
+			if (projectId == Guid.Empty)
 				throw new ArgumentException("A project identifier is required.", nameof(projectId));
 
 			_projectId = projectId;
@@ -30,7 +30,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 		{
 			var model = new ProjectExplorerViewModel(ReadRows);
 
-			foreach(var node in ReadNodes())
+			foreach (var node in ReadNodes())
 				model.Nodes.Add(node);
 
 			model.SelectedNode = model.Nodes[0];
@@ -43,27 +43,39 @@ namespace ELPROCAD.ProjectExplorer.Services
 		/// </summary>
 		public IReadOnlyList<ProjectTreeNodeViewModel> ReadNodes()
 		{
-			var locationRoot = new ProjectTreeNodeViewModel(
-			   ProjectTreeNodeKind.Locations, "Locations")
-			{ IsExpanded = true };
-			var documentRoot = new ProjectTreeNodeViewModel(
-				ProjectTreeNodeKind.Documents, "Documents")
-			{ IsExpanded = true };
+			var locationRoot = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Locations, "Locations")
+			{
+				IsExpanded = true
+			};
+
+			var functionRoot = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Functions, "Functions")
+			{
+				IsExpanded = true
+			};
+
+			var documentRoot = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Documents, "Documents")
+			{
+				IsExpanded = true
+			};
+
+			#region Location
 
 			var locations = _mdbx.Location.GetByProjectId(_projectId);
-			var children = locations.Where(x => x.ParentId.HasValue)
+
+			var locationChildren = locations.Where(x => x.ParentId.HasValue)
 				.ToLookup(x => x.ParentId!.Value);
-			var visited = new HashSet<Guid>();
+
+			var visitedLocation = new HashSet<Guid>();
 
 			ProjectTreeNodeViewModel CreateLocationNode(ILocation location)
 			{
-				if (!visited.Add(location.Id))
+				if (!visitedLocation.Add(location.Id))
 					throw new InvalidOperationException("The location hierarchy contains a cycle or duplicate identifier.");
 
 				var node = new ProjectTreeNodeViewModel(
 					ProjectTreeNodeKind.Location, location.Designation, location.Id);
 
-				foreach (var child in children[location.Id]
+				foreach (var child in locationChildren[location.Id]
 					.OrderBy(x => x.Designation, StringComparer.OrdinalIgnoreCase))
 				{
 					node.Children.Add(CreateLocationNode(child));
@@ -78,8 +90,42 @@ namespace ELPROCAD.ProjectExplorer.Services
 				locationRoot.Children.Add(CreateLocationNode(location));
 			}
 
-			if (visited.Count != locations.Count)
+			if (visitedLocation.Count != locations.Count)
 				throw new InvalidOperationException("Some locations cannot be reached from a root. Check for missing parents or cycles.");
+
+			#endregion Location
+
+			#region Function
+
+			var functions = _mdbx.Function.GetByProjectId(_projectId);
+
+			var functionChildren = functions.Where(x => x.ParentId.HasValue)
+				.ToLookup(x => x.ParentId!.Value);
+
+			var visitedFunction = new HashSet<Guid>();
+
+			ProjectTreeNodeViewModel CreateFunctionNode(IFunction function)
+			{
+				if(!visitedFunction.Add(function.Id))
+					throw new InvalidOperationException("The function hierarchy contains a cycle or duplicate identifier.");
+
+				var node = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Function, function.Designation, function.Id);
+
+				foreach (var child in functionChildren[function.Id].OrderBy(x => x.Designation, StringComparer.OrdinalIgnoreCase))
+					node.Children.Add(CreateFunctionNode(child));
+
+				return node;
+			}
+
+			foreach(var function in functions.Where(x=>!x.ParentId.HasValue).OrderBy(x=>x.Designation, StringComparer.OrdinalIgnoreCase))
+				functionRoot.Children.Add(CreateFunctionNode(function));
+
+			if(visitedFunction.Count != functions.Count)
+				throw new InvalidOperationException("Some functions cannot be reached from a root. Check for missing parents or cycles.");
+
+			#endregion Function
+
+			#region Documents 
 
 			foreach (var document in _mdbx.Document.GetAll()
 				.Where(x => x.ProjectId == _projectId)
@@ -98,6 +144,8 @@ namespace ELPROCAD.ProjectExplorer.Services
 				documentRoot.Children.Add(documentNode);
 			}
 
+			#endregion Documents
+
 			return new[] { locationRoot, documentRoot };
 		}
 
@@ -109,7 +157,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 			if (node == null)
 				throw new ArgumentNullException(nameof(node));
 
-			switch(node.Kind)
+			switch (node.Kind)
 			{
 				case ProjectTreeNodeKind.Locations:
 					return ReadObjectRows(_mdbx.EngineeringObject.GetByProjectId(_projectId)
@@ -120,6 +168,13 @@ namespace ELPROCAD.ProjectExplorer.Services
 				//	return ReadObjectRows(_mdbx.EngineeringObject.GetByLocationId(node.EntityId!.Value));
 				case ProjectTreeNodeKind.Location:
 					return ReadLocationSubtree(node.EntityId!.Value);
+
+				case ProjectTreeNodeKind.Functions:
+					return ReadObjectRows(_mdbx.EngineeringObject.GetByProjectId(_projectId)
+						.Where(x => x.FunctionId.HasValue));
+
+				case ProjectTreeNodeKind.Function:
+					return ReadFunctionSubtree(node.EntityId!.Value);
 
 				case ProjectTreeNodeKind.Documents:
 					return _mdbx.Document.GetAll()
@@ -136,7 +191,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 
 				default:
 					throw new ArgumentOutOfRangeException(nameof(node), "The node kind is not supported.");
-			}			 
+			}
 		}
 
 		private IReadOnlyList<ProjectExplorerRow> ReadObjectRows(IEnumerable<IEngineeringObject> objects, Guid? sheetId = null)
@@ -218,7 +273,42 @@ namespace ELPROCAD.ProjectExplorer.Services
 			return ReadObjectRows(objects);
 		}
 
-		private IReadOnlyList<ProjectExplorerSymbol> ReadSymbols(Guid objectId,	Guid? sheetId)
+		/// <summary>
+		/// Reads objects assigned to the selected function or any descendant.
+		/// </summary>
+		private IReadOnlyList<ProjectExplorerRow> ReadFunctionSubtree(Guid functionId)
+		{
+			var functions = _mdbx.Function.GetByProjectId(_projectId);
+
+			var children = functions
+				.Where(function => function.ParentId.HasValue)
+				.ToLookup(function => function.ParentId!.Value);
+
+			var functionIds = new HashSet<Guid>();
+			var pending = new Stack<Guid>();
+			pending.Push(functionId);
+
+			while (pending.Count > 0)
+			{
+				var currentId = pending.Pop();
+
+				if (!functionIds.Add(currentId))
+					throw new InvalidOperationException("The function hierarchy contains a cycle or duplicate identifier.");
+
+				foreach(var child in children[currentId])
+					pending.Push(child.Id);
+			}
+
+			var objects = _mdbx.EngineeringObject
+				.GetByProjectId(_projectId)
+				.Where(entity =>
+					entity.FunctionId.HasValue &&
+					functionIds.Contains(entity.FunctionId.Value));
+
+			return ReadObjectRows(objects);
+		}
+
+		private IReadOnlyList<ProjectExplorerSymbol> ReadSymbols(Guid objectId, Guid? sheetId)
 		{
 			var documents = _mdbx.Document.GetAll()
 				.Where(x => x.ProjectId == _projectId)
@@ -252,7 +342,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 				.ToArray();
 		}
 
-		private (IReadOnlyList<string> Terminals, IReadOnlyList<string> References)	ReadSymbolDetails(Guid objectId, Guid linkId)
+		private (IReadOnlyList<string> Terminals, IReadOnlyList<string> References) ReadSymbolDetails(Guid objectId, Guid linkId)
 		{
 			var link = _mdbx.CadSymbolLink.GetByObjectId(objectId)
 				.SingleOrDefault(x => x.Id == linkId && !x.IsDetached)

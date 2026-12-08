@@ -44,6 +44,10 @@ namespace ELPROCAD.DataAccess.Models.MDBX.Objects
 		[Indexed]
 		public Guid SheetId { get; set; }
 
+		// CadSymbolLink
+		[Size(SizeAttribute.Unlimited)]
+		public string? DesignationValuesJson { get; set; }
+
 		public DateTime? DetachedAtUtc { get; set; }
 
 		[NonPersistent]

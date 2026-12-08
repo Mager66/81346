@@ -1,7 +1,9 @@
 ﻿using DevExpress.Xpo;
 using DevExpress.Xpo.DB;
+using ELPROCAD.DataAccess.Changes.Functions;
 using ELPROCAD.DataAccess.Changes.Locations;
 using ELPROCAD.DataAccess.CRUD;
+using ELPROCAD.DataAccess.CRUD.Aspects;
 using ELPROCAD.DataAccess.Database;
 using ELPROCAD.DataAccess.Database.Migrations;
 using ELPROCAD.DataAccess.Models.MDBX.Aspects;
@@ -126,6 +128,7 @@ namespace ELPROCAD.DataAccess
 				new DocumentPropertiesRepository(read),
 				new CadDocumentCustomPropertyRepository(read),
 				new LocationRepository(read, create, update, delete, new MoveLocation(database), new LocationChangeWriter(database)),
+				new FunctionRepository(read, create, update, delete, new MoveFunction(database), new FunctionChangeWriter(database)),
 				new EngineeringObjectRepository(read, create, update),
 				new CadSymbolLinkRepository(read, create, update),
 				new ConnectionAnalysisRepository(database));

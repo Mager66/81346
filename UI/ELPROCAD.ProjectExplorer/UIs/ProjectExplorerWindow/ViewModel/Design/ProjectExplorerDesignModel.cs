@@ -59,6 +59,8 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel.Design
 
 			internal DesignData()
 			{
+				#region Locations
+
 				var cabinetId = Guid.NewGuid();
 				var contactorId = Guid.NewGuid();
 				var terminalId = Guid.NewGuid();
@@ -119,6 +121,22 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel.Design
 				_rows.Add(cabinet, new[] { cabinetRow });
 				_rows.Add(contactor, new[] { contactorRow });
 				_rows.Add(terminal, new[] { terminalRow });
+
+				#endregion Locations
+
+				#region Functions
+
+				var functions = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Functions, "Function") { IsExpanded = true };
+
+				var functionId = Guid.NewGuid();
+
+				var function = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Function, "=TEST1", Guid.NewGuid());
+
+				functions.Children.Add(function);
+
+				#endregion Functions
+
+				#region Documents
 
 				var documents = new ProjectTreeNodeViewModel(
 					ProjectTreeNodeKind.Documents,
@@ -188,7 +206,9 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel.Design
 					terminalRow
 				});
 
-				Roots = new[] { locations, documents };
+				#endregion Documents
+
+				Roots = new[] { locations, functions, documents };
 				InitialSelection = locations;
 			}
 

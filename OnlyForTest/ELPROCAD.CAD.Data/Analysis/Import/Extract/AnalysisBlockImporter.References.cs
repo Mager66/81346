@@ -128,7 +128,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 					var behavior = classifier.Resolve(definition.Name);
 
-					if ((behavior != AnalysisBehavior.EngineeringObject &&
+					if ((behavior != AnalysisBehavior.PhysicalMember &&
+						behavior != AnalysisBehavior.EngineeringObject &&
 						 behavior != AnalysisBehavior.ContactReference) ||
 						(behavior == AnalysisBehavior.ContactReference) != (reference != null))
 					{

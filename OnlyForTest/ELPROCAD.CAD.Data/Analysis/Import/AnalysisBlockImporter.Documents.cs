@@ -39,7 +39,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				throw new InvalidOperationException("The title block does not contain a sheet number.");
 		}
 
-		private ImportContext CreateImportContext(AcAp.Document doc, SheetAnalysisData result)
+		private ImportContext CreateImportContext(AcAp.Document doc, SheetAnalysisData result, Func<string, SheetAnalysisData?> readOtherSheet)
 		{
 			var classifier = CreateBlockClassifier();
 
@@ -64,7 +64,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var sheet = GetOrCreateSheet(document.Id, result.TitleBlock.SheetNo, result.TitleBlock.IsMultiSheet);
 
-			return new ImportContext(project.Id, document, sheet, locations, classifier);
+			return new ImportContext(project.Id, document, sheet, locations, classifier, CreateAspectStores(), readOtherSheet);
 		}
 
 		private IDocument GetOrCreateDocument(Guid projectId, string drawingPath)

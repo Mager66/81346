@@ -22,6 +22,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 
 		ILocationRepository Location { get; }
 
+		IFunctionRepository Function { get; }
+
 		IEngineeringObjectRepository EngineeringObject { get; }
 
 		ICadSymbolLinkRepository CadSymbolLink { get; }

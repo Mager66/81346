@@ -71,7 +71,17 @@ namespace ELPROCAD.CAD.Commands.Analysis
 				using (var scope = _serviceProvider.CreateScope())
 				{
 					var importer = scope.ServiceProvider.GetRequiredService<AnalysisBlockImporter>();
-					var importResult = importer.Import(doc, result, result.WhiteBoxesByBlock);
+					var importResult = importer.Import(
+						doc,
+						result,
+						result.WhiteBoxesByBlock,
+						sheetNo => runner.RunBySheetNo(
+							doc.Database,
+							sheetNo,
+							DefinitionFilePath,
+							DistanceTolerance,
+							AngularToleranceRadians,
+							profile.WhiteboxAnchorBlockName));
 
 					var treeReader = scope.ServiceProvider.GetRequiredService<LocationTreeReader>();
 					var lines = treeReader.ReadLines();

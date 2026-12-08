@@ -1,22 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using ELPROCAD.CAD.Library.Analysis.Sheets;
-using ELPROCAD.CAD.Library.CadEntity;
-using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
-using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
-using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
-using ELPROCAD.DataAccess.Repositories.MDBX;
-using ELPROCAD.DataAccess.Repositories.PDSX;
+﻿using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using FluentValidation.Results;
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
 using AcDb = Autodesk.AutoCAD.DatabaseServices;
 #elif BRX_APP
-using AcAp = Bricscad.ApplicationServices;
-using AcDb = Teigha.DatabaseServices;
 #endif
 
 namespace ELPROCAD.CAD.Data.Analysis.Import
@@ -47,14 +35,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			return levels.ToArray();
 		}
 
-		private static bool SamePath(IEnumerable<string> first, IEnumerable<string> second)
-		{
-			return first.SequenceEqual(
-				second,
-				StringComparer.OrdinalIgnoreCase);
-		}
-
-		private string[] RebaseParentPath(string[] requestedLevels, IReadOnlyDictionary<Guid, string[]> originalPaths)
+		private string[] RebaseLocationParentPath(string[] requestedLevels, IReadOnlyDictionary<Guid, string[]> originalPaths)
 		{
 			var parentLength = requestedLevels.Length - 1;
 

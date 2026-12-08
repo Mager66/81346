@@ -32,6 +32,8 @@
 		/// </summary>
 		Guid SheetId { get; }
 
+		string? DesignationValuesJson { get; }
+
 		/// <summary>
 		/// Gets the time when the symbol was disconnected from its presentation.
 		/// </summary>

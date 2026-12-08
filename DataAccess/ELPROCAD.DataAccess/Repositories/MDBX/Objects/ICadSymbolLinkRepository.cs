@@ -55,7 +55,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 		/// <summary>Atomically replaces the complete terminal list of an active symbol.</summary>
 		(ICadSymbolLink? Value, ValidationResult Validation) ReplaceTerminals(
 			ICadSymbolLink symbol, IReadOnlyList<(string Tag, string Designation)> terminals,
-			(double X, double Y, double Z, string? Column, string? Row)? position = null);
+			(double X, double Y, double Z, string? Column, string? Row)? position = null,
+			Guid? destinationSheetId = null);
 
 		/// <summary>Creates the link and its complete terminal list atomically.</summary>
 		(ICadSymbolLink? Value, ValidationResult Validation) CreateWithTerminals(
@@ -88,7 +89,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			string placement,
 			string referenceText,
 			IReadOnlyList<(string Tag, string Designation)> slots,
-			(double X, double Y, double Z, string? Column, string? Row)? position = null);
+			(double X, double Y, double Z, string? Column, string? Row)? position = null,
+			Guid? destinationSheetId = null);
 
 		/// <summary>
 		/// Reads the reference snapshot, including snapshots for detached links.
@@ -109,6 +111,12 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			string SheetNo,
 			string? Column,
 			string? Row)> GetReferenceTargets(Guid symbolLinkId);
+
+		IReadOnlyDictionary<string, string>? ReadDesignationValues(ICadSymbolLink symbol);
+
+		ValidationResult SaveDesignationValues(
+			ICadSymbolLink symbol,
+			IReadOnlyDictionary<string, string> values);
 	}
 }
 

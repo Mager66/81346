@@ -1,22 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using ELPROCAD.CAD.Library.Analysis.Sheets;
-using ELPROCAD.CAD.Library.CadEntity;
-using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
-using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
+﻿using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
-using ELPROCAD.DataAccess.Repositories.MDBX;
-using ELPROCAD.DataAccess.Repositories.PDSX;
 using FluentValidation.Results;
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
 using AcDb = Autodesk.AutoCAD.DatabaseServices;
 #elif BRX_APP
-using AcAp = Bricscad.ApplicationServices;
-using AcDb = Teigha.DatabaseServices;
 #endif
 
 namespace ELPROCAD.CAD.Data.Analysis.Import
@@ -97,7 +86,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		}
 
 		/// <summary>
-		/// Resolves the location represented by an existing engineering object.
+		/// Resolves the location aspect represented by an existing engineering object.
 		/// </summary>
 		private ILocation GetRepresentedLocation(IEngineeringObject entity, Guid projectId)
 		{
@@ -116,6 +105,28 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				throw new InvalidOperationException("The engineering object does not represent its assigned location.");
 
 			return location;
+		}
+
+		/// <summary>
+		/// Resolves the function aspects represented by an existing engineering object.
+		/// </summary>
+		private IFunction GetRepresentedFunction(IEngineeringObject entity, Guid projectId)
+		{
+			EnsureObjectIsActive(entity);
+
+			if(entity.ProjectId != projectId)
+				throw new InvalidOperationException("The engineering object belongs to another project.");
+
+			if(!entity.FunctionId.HasValue)
+				throw new InvalidOperationException("The engineering object has no function membership.");
+
+			var function=_mdbx.Function.GetById(entity.FunctionId.Value)
+				?? throw new InvalidOperationException("The object's function no longer exists.");
+
+			if(function.ProjectId != projectId || function.RepresentedByObjectId != entity.Id)
+				throw new InvalidOperationException("The engineering object does not represent its assigned function.");
+
+			return function;
 		}
 
 		private static void EnsureObjectIsActive(IEngineeringObject entity)

@@ -11,6 +11,7 @@
 		SheetDefinition = 5,
 		GridDefinition = 6,
 		StructureBoundary = 7,
-		Ignore = 8
+		Ignore = 8,
+		PhysicalMember = 9
 	}
 }

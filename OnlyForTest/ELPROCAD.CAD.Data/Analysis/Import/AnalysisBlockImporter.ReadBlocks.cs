@@ -13,6 +13,8 @@ using ELPROCAD.DataAccess.Contracts.PDSX.BlockGroups;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using FluentValidation.Results;
+using static DevExpress.Xpo.Helpers.AssociatedCollectionCriteriaHelper;
+
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
@@ -40,7 +42,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						? boxes
 						: Array.Empty<IReadOnlyList<(string Tag, string? Value)>>();
 
-					var item = ReadImportBlock(doc, block, context, enclosingWhiteboxes);
+					var item = ReadImportBlock(doc, block, context, enclosingWhiteboxes, result);
 					if (item != null)
 						context.Items.Add(item);
 				}
@@ -53,7 +55,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		}
 
 		private ImportBlock? ReadImportBlock(AcAp.Document doc, CadBlock block, ImportContext context,
-			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes)
+			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes, SheetAnalysisData result)
 		{
 			var behavior = context.Classifier.Resolve(block.BlockName);
 
@@ -67,13 +69,18 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var xdataId = EngineeringObjectLink.Read(doc.Database, block.ObjectId);
 			var registered = _mdbx.CadSymbolLink.GetByBlock(
-				context.Document.Id, block.ObjectId.Handle.Value);
-
-			ValidateRegisteredSymbol(registered, xdataId, context.Sheet.Id);
+				context.Document.Id, block.ObjectId.Handle.Value);		
 
 			var linkedId = registered?.EngineeringObjectId ?? xdataId;
-			if (block.Attributes == null)
-				throw new InvalidOperationException("Block attributes have not been loaded.");
+
+			// Only restore values when the drawing and MDBX agree on the symbol's identity.
+			if(registered != null && xdataId == registered.EngineeringObjectId)
+			{
+				var savedValues = _mdbx.CadSymbolLink.ReadDesignationValues(registered);
+
+				if (savedValues != null)
+					block = RestoreDesignationValues(doc, block, savedValues);
+			}
 
 			var attributes = block.Attributes?
 				.Select(attribute => (attribute.Tag, (string?)attribute.Value))
@@ -94,31 +101,25 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					"Configure its group or a block name rule before analyzing.");
 			}
 
-			ImportBlock item;
+			var isReferenceContact = behavior == AnalysisBehavior.ContactReference;
+			CadAttribute? designationAttribute = null;
 
-			if(behavior == AnalysisBehavior.ContactReference)
+			if(isReferenceContact)
 			{
+				// A contact reference has a display designation in addition to its aspect paths.
 				if (!_extractionProfile.AttributeMappings.TryGetValue("ContactReferenceDesignation", out var designationTag))
 					throw new InvalidOperationException("The profile has no ContactReferenceDesignation mapping.");
 
-				var attribute = block.GetAttribute(designationTag);
+				designationAttribute = block.GetAttribute(designationTag);
 
-				if (attribute == null || string.IsNullOrWhiteSpace(attribute.Value))
+				if (designationAttribute == null || string.IsNullOrWhiteSpace(designationAttribute.Value))
 					throw new InvalidOperationException($"Contact reference attribute '{designationTag}' requires a value.");
-
-				var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
-
-				if (!extraction.IsValid)
-					throw new InvalidOperationException(string.Join(Environment.NewLine, extraction.Errors.Select(error => error.Message)));
-
-				var location = extraction.Aspects.SingleOrDefault(aspect => aspect.Kind == AspectKind.Location)
-					?? throw new InvalidOperationException("The contact reference has no Location for object matching.");
-
-				item = new ImportBlock(block, attribute, location.Levels.ToArray(), isMember: false, behavior: behavior);
 			}
 			else
 			{
+				// The symbol must define the configured tags. Optional values may be empty.
 				var symbolTags = new HashSet<string>(attributes.Select(attribute => attribute.Tag), StringComparer.OrdinalIgnoreCase);
+
 				var missingTags = _extractionProfile.AspectRules
 					.SelectMany(rule => rule.Sources)
 					.Where(source => source.Scope == APP.Core.Readers.Model.ExtractionSourceScope.Symbol)
@@ -128,19 +129,28 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					.ToArray();
 
 				if (missingTags.Length > 0)
-					throw new InvalidOperationException($"The symbol is missing configured attributes: {string.Join(", ", missingTags)}.");				
-
-				var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
-
-				if (!extraction.IsValid)
-					throw new InvalidOperationException(
-						string.Join(Environment.NewLine, extraction.Errors.Select(error => error.Message)));
-
-				item = new ImportBlock(block, extraction.Aspects);
+					throw new InvalidOperationException($"The symbol is missing configured attributes: {string.Join(", ", missingTags)}.");
 			}
 
-			//item.OriginalXDataId = xdataId;
-			//item.RegisteredLink = registered;
+			var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
+
+			if (!extraction.IsValid)
+				throw new InvalidOperationException(string.Join(Environment.NewLine, extraction.Errors.Select(error => error.Message)));
+
+			// Contact references resolve an existing object through the member-symbol flow.
+			var item = behavior == AnalysisBehavior.ContactReference
+				? new ImportBlock(
+					block,
+					designationAttribute ?? throw new InvalidOperationException("The contact reference has no designation attribute."),
+					extraction.Aspects)
+				: new ImportBlock(
+					block,
+					extraction.Aspects,
+					isPhysicalMember: behavior == AnalysisBehavior.PhysicalMember);
+
+			if(!CanKeepRegisteredCopyLink(doc, context, result, item, registered, xdataId))
+				ValidateRegisteredSymbol(registered, xdataId, context.Sheet.Id);
+
 			item.Terminals = ReadTerminalAttributes(block, item.IsReferenceContact);
 
 			// Clear an obsolete object ID before validating terminal ownership.
@@ -150,19 +160,40 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				xdataId = null;
 			}
 
+
+
 			item.OriginalXDataId = xdataId;
 			item.RegisteredLink = registered;
 
 			item.LinkedObjectId = ResolveInitialObjectLink(item, registered, xdataId);
-			ReadOriginalLocation(item, context);
+
+			if(item.LinkedObjectId is Guid objectId)
+			{
+				var entity = _mdbx.EngineeringObject.GetById(objectId)
+					?? throw new InvalidOperationException("The linked engineering object no longer exists.");
+
+				EnsureObjectIsActive(entity);
+
+				if (entity.ProjectId != context.ProjectId)
+					throw new InvalidOperationException("The linked object belongs to another project.");
+
+				// Capture the original paths before main symbols can update any aspect tree.
+				foreach(var entry in context.AspectStores)
+					item.OriginalAspectPaths[entry.Key] = ReadAssignedAspectPath(entity, entry.Value, context.OriginalAspectPaths[entry.Key]);
+			}
+
 			return item;
 		}
 
 		private void ValidateRegisteredSymbol(ICadSymbolLink? registered, Guid? xdataId, Guid sheetId)
 		{
-			if (registered != null && registered.SheetId != sheetId)
+			if (registered != null &&
+				registered.SheetId != sheetId &&
+				xdataId != registered.EngineeringObjectId)
+			{
 				throw new InvalidOperationException(
-					"The CAD symbol is registered on another sheet.");
+					"The symbol is registered on another sheet and its XData does not confirm the link.");
+			}
 
 			if (registered == null ||
 				!xdataId.HasValue ||
@@ -212,6 +243,157 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			item.SourceLocationId = location.Id;
 			item.OriginalLevels = originalPath;
+		}
+
+		/// <summary>
+		/// Accepts inherited XData only when the source is verified and the copy's
+		/// registered object matches its own complete aspect designation.
+		/// </summary>
+		private bool CanKeepRegisteredCopyLink(AcAp.Document doc, ImportContext context, SheetAnalysisData result, ImportBlock copy, ICadSymbolLink? registered, Guid? xdataId)
+		{
+			if (registered == null ||
+				registered.SheetId != context.Sheet.Id ||
+				!xdataId.HasValue ||
+				registered.EngineeringObjectId == xdataId.Value)
+			{
+				return false;
+			}
+
+			var sourceObject = _mdbx.EngineeringObject.GetById(xdataId.Value);
+			var copyObject = _mdbx.EngineeringObject.GetById(registered.EngineeringObjectId);
+
+			if (sourceObject == null || copyObject == null ||
+				!MatchesStoredDesignation(copyObject, copy.Aspects, context))
+			{
+				return false;
+			}
+
+			foreach (var link in _mdbx.CadSymbolLink.GetByObjectId(sourceObject.Id))
+			{
+				if (link.IsDetached ||
+					link.DocumentId != context.Document.Id ||					
+					link.BlockHandle == copy.Block.ObjectId.Handle.Value)
+				{
+					continue;
+				}
+
+				SheetAnalysisData? sourceSheet = result;
+
+				if (link.SheetId != context.Sheet.Id)
+				{
+					if (!context.OtherSheets.TryGetValue(link.SheetId, out sourceSheet))
+					{
+						var sheet = _mdbx.Sheet.GetByDocumentId(context.Document.Id)
+							.SingleOrDefault(candidate => candidate.Id == link.SheetId);
+
+						sourceSheet = sheet == null ? null : context.ReadOtherSheet(sheet.SheetNo);
+						context.OtherSheets.Add(link.SheetId, sourceSheet);
+					}
+				}
+
+				if (sourceSheet == null)
+					continue;
+
+				var source = sourceSheet.Blocks.FirstOrDefault(block => block.ObjectId.Handle.Value == link.BlockHandle);
+
+				if (source?.Attributes == null ||
+					!string.Equals(source.BlockName, copy.Block.BlockName, StringComparison.OrdinalIgnoreCase) ||
+					EngineeringObjectLink.Read(doc.Database, source.ObjectId) != sourceObject.Id)
+				{
+					continue;
+				}
+
+				var sourceBoxes = sourceSheet.WhiteBoxesByBlock.TryGetValue(source.ObjectId, out var boxes)
+					? boxes
+					: Array.Empty<IReadOnlyList<(string Tag, string? Value)>>();
+
+				var extracted = _objektExtractor.Extract(
+					source.Attributes.Select(attribute => (attribute.Tag, (string?)attribute.Value)).ToArray(),
+					sourceBoxes);
+
+				if (extracted.IsValid && MatchesStoredDesignation(sourceObject, extracted.Aspects, context))
+					return true;
+			}
+
+			return false;
+		}
+
+		private static bool MatchesStoredDesignation(IEngineeringObject entity, IReadOnlyList<IExtractedAspect> aspects, ImportContext context)
+		{
+			if (entity.ProjectId != context.ProjectId ||
+				entity.IsMarkedForDeletion ||
+				!aspects.Any(aspect => aspect.Levels.Count > 0) ||
+				aspects.Any(aspect => !context.AspectStores.ContainsKey(aspect.Kind)))
+			{
+				return false;
+			}
+
+			foreach (var entry in context.AspectStores)
+			{
+				var requested = aspects.SingleOrDefault(aspect => aspect.Kind == entry.Key)?.Levels
+					?? Array.Empty<string>();
+
+				var stored = ReadAssignedAspectPath(
+					entity, entry.Value, context.OriginalAspectPaths[entry.Key]);
+
+				if (!SamePath(requested, stored))
+					return false;
+			}
+
+			return true;
+		}
+
+		private static CadBlock RestoreDesignationValues(AcAp.Document doc,	CadBlock block,	IReadOnlyDictionary<string, string> savedValues)
+		{
+			var attributes = block.Attributes
+				?? throw new InvalidOperationException("Block attributes have not been loaded.");
+
+			if (!attributes.Any(attribute =>
+				savedValues.TryGetValue(attribute.Tag, out var saved) &&
+				!string.Equals(attribute.Value, saved, StringComparison.Ordinal)))
+			{
+				return block;
+			}
+
+			using var tr = doc.Database.TransactionManager.StartTransaction();
+			var restored = new List<CadAttribute>(attributes.Count);
+
+			foreach (var attribute in attributes)
+			{
+				if (!savedValues.TryGetValue(attribute.Tag, out var saved) ||
+					string.Equals(attribute.Value, saved, StringComparison.Ordinal))
+				{
+					restored.Add(attribute);
+					continue;
+				}
+
+				var live = (AcDb.AttributeReference)tr.GetObject(
+					attribute.ObjectId, AcDb.OpenMode.ForWrite);
+
+				if (live.OwnerId != block.ObjectId ||
+					!string.Equals(live.Tag, attribute.Tag, StringComparison.OrdinalIgnoreCase) ||
+					!string.Equals(live.TextString, attribute.Value, StringComparison.Ordinal))
+				{
+					throw new InvalidOperationException(
+						"The symbol's attributes changed during analysis. Analyze again.");
+				}
+
+				live.TextString = saved;
+
+				restored.Add(new CadAttribute(attribute.ObjectId, attribute.OwnerId, attribute.Tag, saved)
+				{
+					Prompt = attribute.Prompt,
+					Default = attribute.Default,
+					Height = attribute.Height,
+					IsInvisible = attribute.IsInvisible
+				});
+			}
+
+			tr.Commit();
+
+			return new CadBlock(
+				block.ObjectId, block.BlockName, block.Position,
+				restored, block.ObjectType, block.Terminals);
 		}
 	}
 }

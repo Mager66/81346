@@ -167,7 +167,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					var attribute = transaction.GetObject(item.Attribute.ObjectId, AcDb.OpenMode.ForRead)
 						as AcDb.AttributeReference;
 
-					if (!MatchesCapturedLocation(transaction, item)) 
+					if (!MatchesCapturedAspectAttributes(transaction, item)) 
 						return false;
 				}
 			}
@@ -185,8 +185,29 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var existing = _mdbx.CadSymbolLink.GetByBlock(context.Document.Id, item.Block.ObjectId.Handle.Value);
 
-			if (existing != null && (existing.EngineeringObjectId != objectId || existing.SheetId != context.Sheet.Id))
-				throw new InvalidOperationException("The symbol link belongs to another object or sheet.");
+			Guid? destinationSheetId = null;
+
+			if(existing != null)
+			{
+				if (existing.EngineeringObjectId != objectId)
+					throw new InvalidOperationException("The symbol link belongs to another object.");
+
+				if (existing.SheetId != context.Sheet.Id)
+				{
+					if (item.RegisteredLink?.Id != existing.Id ||
+						item.RegisteredLink?.LoadedVersion != existing.LoadedVersion ||
+						item.OriginalXDataId != objectId)
+					{
+						throw new InvalidOperationException(
+							"The existing symbol link could not be verified for the sheet move.");
+					}
+
+					destinationSheetId = context.Sheet.Id;
+				}
+			}
+
+			//if (existing != null && (existing.EngineeringObjectId != objectId || existing.SheetId != context.Sheet.Id))
+			//	throw new InvalidOperationException("The symbol link belongs to another object or sheet.");
 
 			if (item.IsReferenceContact)
 			{
@@ -220,7 +241,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						placement,
 						referenceText,
 						item.Terminals,
-						position);
+						position,
+						destinationSheetId: destinationSheetId);
 
 				Require(result);
 				return;
@@ -235,13 +257,15 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			if (existing.IsDetached)
 			{
 				var validation = _mdbx.CadSymbolLink.Reattach(existing);
+
 				if (!validation.IsValid)
 					throw new InvalidOperationException(string.Join(Environment.NewLine,
 						validation.Errors.Select(x => x.ErrorMessage).Distinct()));
+
 				existing = _mdbx.CadSymbolLink.GetByBlock(context.Document.Id, item.Block.ObjectId.Handle.Value)
 					?? throw new InvalidOperationException("The reattached symbol link no longer exists.");
 			}
-			Require(_mdbx.CadSymbolLink.ReplaceTerminals(existing, item.Terminals, position));
+			Require(_mdbx.CadSymbolLink.ReplaceTerminals(existing, item.Terminals, position, destinationSheetId: destinationSheetId));
 		}
 	}
 }

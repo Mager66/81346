@@ -55,16 +55,16 @@ namespace ELPROCAD.CAD.Library.Analysis.TitleBlocks
 				database.LayoutDictionaryId,
 				AcDb.OpenMode.ForRead);
 
-			var titles = new List<TitleBlockInfo>();
+			var titles = ReadAll(transaction, titleBlockId.Database);
 
-			foreach (AcDb.DBDictionaryEntry entry in layouts)
-			{
-				var layout = (AcDb.Layout)transaction.GetObject(
-					entry.Value,
-					AcDb.OpenMode.ForRead);
+			//foreach (AcDb.DBDictionaryEntry entry in layouts)
+			//{
+			//	//var layout = (AcDb.Layout)transaction.GetObject(
+			//	//	entry.Value,
+			//	//	AcDb.OpenMode.ForRead);
 
-				titles.AddRange(Read(transaction, layout.BlockTableRecordId));
-			}
+			//	//titles.AddRange(Read(transaction, layout.BlockTableRecordId));
+			//}
 
 			var selected = titles.SingleOrDefault(
 				title => title.ObjectId == titleBlockId)
@@ -102,6 +102,22 @@ namespace ELPROCAD.CAD.Library.Analysis.TitleBlocks
 			}
 
 			return selected;
+		}
+
+		public IReadOnlyList<TitleBlockInfo> ReadAll(AcDb.Transaction transaction, AcDb.Database database)
+		{
+			var layouts = (AcDb.DBDictionary)transaction.GetObject(
+				database.LayoutDictionaryId, AcDb.OpenMode.ForRead);
+
+			var titles = new List<TitleBlockInfo>();
+
+			foreach (AcDb.DBDictionaryEntry entry in layouts)
+			{
+				var layout = (AcDb.Layout)transaction.GetObject(entry.Value, AcDb.OpenMode.ForRead);
+				titles.AddRange(Read(transaction, layout.BlockTableRecordId));
+			}
+
+			return titles;
 		}
 
 		private static string ReadSheetLayer(AcDb.BlockReference block, AcDb.Transaction transaction)
