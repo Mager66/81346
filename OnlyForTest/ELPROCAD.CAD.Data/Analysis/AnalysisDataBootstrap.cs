@@ -87,6 +87,25 @@ namespace ELPROCAD.CAD.Data.Analysis
 						}
 					}
 				}
+
+				var projectId = repository.Project.GetAll().Single().Id;
+				var aspectsKey = KnownProjectSettingsKey.ActiveAspects;
+
+				// TODO: Here is where I create fake aspects for the project
+				if(repository.ProjectSettings.GetByKey(projectId, aspectsKey) == null)
+				{
+					var result = repository.ProjectSettings.Create(
+						projectId,
+						aspectsKey,
+						"Location,Function",
+						"Aspects displayed in ProjectExplorer");
+
+					if(!result.Validation.IsValid && repository.ProjectSettings.GetByKey(projectId, aspectsKey) == null)
+						throw new InvalidOperationException(string.Join(
+							Environment.NewLine,
+							result.Validation.Errors.Select(error => error.ErrorMessage)));
+				}
+
 				return repository;
 			});
 

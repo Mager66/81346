@@ -16,5 +16,10 @@
 		/// <c>drawStandard</c> entry in <c>Extraction.json</c>.
 		/// </summary>
 		public const string ProjectStandard = nameof(ProjectStandard);
+
+		/// <summary>
+		/// Identifies the project setting that controls which aspects ProjectExplorer displays.
+		/// </summary>
+		public const string ActiveAspects = nameof(ActiveAspects);
 	}
 }

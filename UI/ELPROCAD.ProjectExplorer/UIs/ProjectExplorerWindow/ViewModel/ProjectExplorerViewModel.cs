@@ -62,6 +62,8 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 		}
 		private bool _detailsOpen;
 
+		public IReadOnlyList<string> ActiveAspects { get; set; } = Array.Empty<string>();
+
 		public ProjectExplorerRow? SelectedRow
 		{
 			get => _selectedRow;

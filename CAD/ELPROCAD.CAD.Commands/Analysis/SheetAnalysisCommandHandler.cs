@@ -7,12 +7,19 @@ using Microsoft.Extensions.DependencyInjection;
 using Teigha.Geometry;
 using ELPROCAD.CAD.Data.Analysis.Import;
 using ELPROCAD.APP.Core.Readers.Model;
+using ELPROCAD.CAD.Library.Analysis.Error;
+using ELPROCAD.ProjectExplorer.Services;
+using ELPROCAD.APP.Core.AppModel.Names;
+
+
+
 
 
 
 
 #if BRX_APP
 using AcAp = Bricscad.ApplicationServices;
+using AcGe = Teigha.Geometry;
 #endif
 
 namespace ELPROCAD.CAD.Commands.Analysis
@@ -36,6 +43,9 @@ namespace ELPROCAD.CAD.Commands.Analysis
 				return;
 
 			var ed = doc.Editor;
+
+			// Clear drawing from potential error markers
+			DrawErrorMarkers.Clear();
 
 			try
 			{
@@ -83,6 +93,15 @@ namespace ELPROCAD.CAD.Commands.Analysis
 							AngularToleranceRadians,
 							profile.WhiteboxAnchorBlockName));
 
+					// Draw error markers (if any)
+					DrawErrorMarkers.Show(ed, importResult.Errors
+						.Where(e => e.Position.HasValue)
+						.Select(e =>
+						{
+							var point = e.Position.GetValueOrDefault();
+							return (new AcGe.Point3d(point.X, point.Y, point.Z), e.Message);
+						}));
+
 					var treeReader = scope.ServiceProvider.GetRequiredService<LocationTreeReader>();
 					var lines = treeReader.ReadLines();
 
@@ -103,9 +122,15 @@ namespace ELPROCAD.CAD.Commands.Analysis
 
 					foreach (var error in importResult.Errors)
 					{
+						var handle = error.Handle is long value ? value.ToString("X") : "-";
+						var position = error.Position is { } point
+							? FormattableString.Invariant($"({point.X:0.###},{point.Y:0.###},{point.Z:0.###}")
+							: "-";
+
 						ed.WriteMessage(
-							$"\nBlock {error.BlockId.Handle}: {error.Message}");
-					}
+							$"\n{error.DrawingName} | Layer {error.Layer ?? "-"} | {position} | " +
+							$"Handle {handle}: {error.Message}");
+					}						
 
 					ShowProjectExplorer(
 						scope.ServiceProvider.GetRequiredService<IPdsxRepository>(),
@@ -220,15 +245,26 @@ namespace ELPROCAD.CAD.Commands.Analysis
 					"The analysis database must contain exactly one project.");
 			}
 
+			var projectId = projects[0].Id;
+			var setting = pdsx.ProjectSettings.GetByKey(projectId, KnownProjectSettingsKey.ActiveAspects);
+			var activeAspects=(setting?.Value ?? string.Empty)
+				.Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries)
+				.Select(aspect=>aspect.Trim())
+				.Where(aspect=>aspect.Length > 0)
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.ToArray();
+
 			if (_projectExplorer != null)
 			{
-				_projectExplorer.Load(mdbx, projects[0].Id);
+				ProjectExplorerLoader.Load(_projectExplorer, mdbx, projects[0].Id, activeAspects);
 				_projectExplorer.Activate();
 				return;
 			}
 
+
+
 			var window = new ProjectExplorerWindow();
-			window.Load(mdbx, projects[0].Id);
+			ProjectExplorerLoader.Load(window, mdbx, projects[0].Id, activeAspects);
 
 			window.Closed += (_, _) => _projectExplorer = null;
 

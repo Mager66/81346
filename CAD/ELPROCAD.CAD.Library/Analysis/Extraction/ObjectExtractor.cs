@@ -70,17 +70,15 @@ namespace ELPROCAD.CAD.Library.Analysis.Extraction
 					}
 				}
 
-				if (values.Count == 0)
-					continue;
-
 				switch (rule.Structure)
 				{
 					case ExtractionStructure.Flat:
-						// The separator joins values within a single level.
 						aspects.Add(new ExtractedAspect(
 							kind,
 							AspectStructure.Flat,
-							new[] { string.Join(_profile.Separator, values) }));
+							values.Count == 0
+							? Array.Empty<string>()
+							: new[] { string.Join(_profile.Separator, values) }));
 						break;
 
 					case ExtractionStructure.Hierarchical:

@@ -23,6 +23,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 
 		public IReadOnlyList<ConnectionNetwork> Networks { get; }
 
+		public IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> Errors { get; }
+
 		internal SheetGrid? Grid { get; set; }
 
 		/// <summary>
@@ -32,7 +34,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 
 		public SheetAnalysisData(TitleBlockInfo titleBlock, IEnumerable<CadBlock> blocks, 
 			IEnumerable<PolylineAnalysisData> polylines, IEnumerable<ConnectionNetwork> networks,
-			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock)
+			IReadOnlyDictionary<AcDb.ObjectId, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> whiteBoxesByBlock,
+			IReadOnlyList<(AcDb.ObjectId BlockId, string Message)> errors)
 		{
 			TitleBlock = titleBlock;
 
@@ -43,6 +46,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			Networks = new List<ConnectionNetwork>(networks).AsReadOnly();
 
 			WhiteBoxesByBlock = whiteBoxesByBlock ?? throw new ArgumentNullException(nameof(whiteBoxesByBlock));
+
+			Errors = Array.AsReadOnly(errors.ToArray());
 		}
 
 		public IReadOnlyList<string> GetGridDiagnostics() =>

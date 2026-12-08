@@ -12,6 +12,8 @@ using System.IO;
 using ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation;
 using ELPROCAD.APP.Core;
 using ELPROCAD.APP.Core.Readers.Model;
+using ELPROCAD.CAD.Library.Analysis.Error;
+
 
 
 #if BRX_APP
@@ -39,7 +41,14 @@ namespace ELPROCAD.CAD.Commands
 		{
 			AcAp.Application.DocumentManager.MdiActiveDocument.Editor.WriteMessage("Hej Svejs");
 			AcAp.Application.DocumentManager.DocumentBecameCurrent += DocumentManager_DocumentBecameCurrent;
+			AcAp.Application.DocumentManager.DocumentToBeDeactivated += DocumentManager_DocumentToBeDeactivated;
 			ConnectToDb();
+		}
+
+		private void DocumentManager_DocumentToBeDeactivated(object sender, AcAp.DocumentCollectionEventArgs e)
+		{
+			// Clear errors before leaving
+			DrawErrorMarkers.Clear();
 		}
 
 		private void DocumentManager_DocumentBecameCurrent(object sender, AcAp.DocumentCollectionEventArgs e)
@@ -88,6 +97,10 @@ namespace ELPROCAD.CAD.Commands
 
 		public void Terminate()
 		{
+			AcAp.Application.DocumentManager.DocumentToBeDeactivated += DocumentManager_DocumentToBeDeactivated;
+			// Clear error markers on close
+			DrawErrorMarkers.Clear();
+
 			_serviceProvider?.Dispose();
 			_serviceProvider = null;
 		}

@@ -1,5 +1,6 @@
 ﻿using DevExpress.Xpo;
 using ELPROCAD.CAD.Data.Model;
+using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,11 +15,11 @@ namespace ELPROCAD.CAD.Data.CRUD.Analisys
 
 		public QueryEngineeringObject(UnitOfWork unitOfWork) => _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
 
-		public EngineeringObject? GetObjectById(Guid id) => _unitOfWork.GetObjectByKey<EngineeringObject>(id);
+		public IEngineeringObject? GetObjectById(Guid id) => _unitOfWork.GetObjectByKey<IEngineeringObject>(id);
 
-		public IReadOnlyList<EngineeringObject> GetAll()
+		public IReadOnlyList<IEngineeringObject> GetAll()
 		{
-			return new XPQuery<EngineeringObject>(_unitOfWork)
+			return new XPQuery<IEngineeringObject>(_unitOfWork)
 			//.OrderBy(d => d.Name)
 			.ToList()
 			.AsReadOnly();
@@ -31,13 +32,13 @@ namespace ELPROCAD.CAD.Data.CRUD.Analisys
 		/// <param name="locationName"></param>
 		/// <returns></returns>
 		/// <exception cref="ArgumentNullException"></exception>
-		public EngineeringObject AddFromAnalize(Project project, Guid sheetId, string location = "", string function = "", string product = "")
+		public IEngineeringObject AddFromAnalize(Project project, Guid sheetId, string location = "", string function = "", string product = "")
 		{
 			var sheet = _unitOfWork.GetObjectByKey<Sheet>(sheetId);
 			if (sheet == null)
 				throw new ArgumentNullException("Kan inte skapa blad utan dokument");
 
-			var eObject = new EngineeringObject(_unitOfWork)
+			var eObject = new IEngineeringObject(_unitOfWork)
 			{
 				//Name = location
 				Project = project,

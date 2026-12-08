@@ -1,6 +1,5 @@
 ﻿using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
-using FluentValidation.Results;
 
 namespace ELPROCAD.CAD.Data.Analysis.Import
 {
@@ -12,21 +11,18 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				Func<Guid, IReadOnlyDictionary<Guid, string[]>> readPaths,
 				Func<IEngineeringObject, Guid?> getNodeId,
 				Func<Guid, IReadOnlyList<string>, Guid> resolveOrCreateNodeId,
-				Action<IEngineeringObject, Guid> assignNodeId,
-				Func<Guid, Guid, IReadOnlyList<string>, ValidationResult> updateLinkedPath)
+				Action<IEngineeringObject, Guid?> assignNodeId)
 			{
 				ReadPaths = readPaths;
 				GetNodeId = getNodeId;
 				ResolveOrCreateNodeId = resolveOrCreateNodeId;
 				AssignNodeId = assignNodeId;
-				UpdateLinkedPath = updateLinkedPath;
 			}
 
 			internal Func<Guid, IReadOnlyDictionary<Guid, string[]>> ReadPaths { get; }
 			internal Func<IEngineeringObject, Guid?> GetNodeId { get; }
 			internal Func<Guid, IReadOnlyList<string>, Guid> ResolveOrCreateNodeId { get; }
-			internal Action<IEngineeringObject, Guid> AssignNodeId { get; }
-			internal Func<Guid, Guid, IReadOnlyList<string>, ValidationResult> UpdateLinkedPath { get; }
+			internal Action<IEngineeringObject, Guid?> AssignNodeId { get; }
 		}
 
 		/// <summary>
@@ -39,8 +35,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					.Select(node => (node.Id, node.ParentId, node.Designation))),
 				entity => entity.LocationId,
 				(projectId, levels) => ResolveLocationPath(projectId, levels.ToArray(), createMissing: true).Id,
-				(entity, nodeId) => entity.LocationId = nodeId,
-				(objectId, projectId, levels) => UpdateLinkedLocation(objectId, projectId, levels.ToArray()).Validation),
+				(entity, nodeId) => entity.LocationId = nodeId),
 
 			[AspectKind.Function] = new AspectStore(
 				projectId => BuildAspectPaths(
@@ -48,8 +43,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						.Select(node => (node.Id, node.ParentId, node.Designation))),
 				entity => entity.FunctionId,
 				(projectId, levels) => ResolveFunctionPath(projectId, levels.ToArray(), createMissing: true).Id,
-				(entity, nodeId) => entity.FunctionId = nodeId,
-				(objectId, projectId, levels) => UpdateLinkedFunction(objectId, projectId, levels.ToArray()).Validation)
+				(entity, nodeId) => entity.FunctionId = nodeId)
 		};
 
 		/// <summary>

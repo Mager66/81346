@@ -13,13 +13,33 @@ namespace ELPROCAD.ProjectExplorer.Services
 		private readonly IMdbxRepository _mdbx;
 		private readonly Guid _projectId;
 
-		public ProjectExplorerReader(IMdbxRepository mdbx, Guid projectId)
+		private readonly IReadOnlyList<string> _activeAspects;
+
+		private readonly Dictionary<string, (Func<IEnumerable<IAspectNode>> ReadNodes, Func<IEngineeringObject, Guid?> GetNodeId)> _aspectReaders;
+
+		public ProjectExplorerReader(IMdbxRepository mdbx, Guid projectId, IReadOnlyList<string> activeAspects)
 		{
 			_mdbx = mdbx ?? throw new ArgumentNullException(nameof(mdbx));
 			if (projectId == Guid.Empty)
 				throw new ArgumentException("A project identifier is required.", nameof(projectId));
 
 			_projectId = projectId;
+
+			_aspectReaders = new(StringComparer.OrdinalIgnoreCase)
+			{
+				["Location"] = (
+				() => _mdbx.Location.GetByProjectId(_projectId),
+				entity => entity.LocationId),
+
+				["Function"] = (
+				() => _mdbx.Function.GetByProjectId(_projectId),
+				entity => entity.FunctionId)
+			};
+
+			_activeAspects = activeAspects
+				.Where(_aspectReaders.ContainsKey)
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.ToArray();
 		}
 
 		/// <summary>
@@ -28,7 +48,10 @@ namespace ELPROCAD.ProjectExplorer.Services
 		/// </summary>
 		public ProjectExplorerViewModel CreateViewModel()
 		{
-			var model = new ProjectExplorerViewModel(ReadRows);
+			var model = new ProjectExplorerViewModel(ReadRows)
+			{
+				ActiveAspects = _activeAspects
+			};
 
 			foreach (var node in ReadNodes())
 				model.Nodes.Add(node);
@@ -146,7 +169,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 
 			#endregion Documents
 
-			return new[] { locationRoot, documentRoot };
+			return new[] { locationRoot, functionRoot, documentRoot };
 		}
 
 		/// <summary>
@@ -196,10 +219,12 @@ namespace ELPROCAD.ProjectExplorer.Services
 
 		private IReadOnlyList<ProjectExplorerRow> ReadObjectRows(IEnumerable<IEngineeringObject> objects, Guid? sheetId = null)
 		{
-			var locations = _mdbx.Location.GetByProjectId(_projectId)
-			  .ToDictionary(x => x.Id);
+			var nodesByAspect = _activeAspects.ToDictionary(
+				aspect => aspect,
+				aspect => _aspectReaders[aspect].ReadNodes().ToDictionary(node => node.Id),
+				StringComparer.OrdinalIgnoreCase);
 
-			string ReadLocationPath(Guid id)
+			string ReadAspectPath(Guid id, IReadOnlyDictionary<Guid, IAspectNode> nodes)
 			{
 				var parts = new List<string>();
 				var visited = new HashSet<Guid>();
@@ -208,13 +233,13 @@ namespace ELPROCAD.ProjectExplorer.Services
 				while (currentId.HasValue)
 				{
 					if (!visited.Add(currentId.Value))
-						throw new InvalidOperationException("The location hierarchy contains a cycle.");
+						throw new InvalidOperationException("The aspect hierarchy contains a cycle.");
 
-					if (!locations.TryGetValue(currentId.Value, out var location))
-						throw new InvalidOperationException($"Location '{currentId.Value}' was not found in the project.");
+					if (!nodes.TryGetValue(currentId.Value, out var node))
+						throw new InvalidOperationException($"Aspect '{currentId.Value}' was not found in the project.");
 
-					parts.Add(location.Designation);
-					currentId = location.ParentId;
+					parts.Add(node.Designation);
+					currentId = node.ParentId;
 				}
 
 				parts.Reverse();
@@ -222,17 +247,35 @@ namespace ELPROCAD.ProjectExplorer.Services
 				return string.Join(".", parts);
 			}
 
-			return objects.Where(x => x.ProjectId == _projectId)
-			   .GroupBy(x => x.Id)
-			   .Select(group => group.First())
-			   .Select(entity => new ProjectExplorerRow(
-				   entity.Id,
-				   entity.LocationId.HasValue
-					   ? ReadLocationPath(entity.LocationId.Value)
-					   : entity.Id.ToString(),
-				   entity.IsMarkedForDeletion ? "Marked for deletion" : "Engineering object",
-				   readSymbols: () => ReadSymbols(entity.Id, sheetId)))
-			   .ToArray();
+			return objects
+				.Where(entity => entity.ProjectId == _projectId)
+				.GroupBy(entity => entity.Id)
+				.Select(group => group.First())
+				.Select(entity =>
+				{
+					var aspectValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+					foreach (var aspect in _activeAspects)
+					{
+						var nodeId = _aspectReaders[aspect].GetNodeId(entity);
+						aspectValues.Add(aspect, nodeId.HasValue
+							? ReadAspectPath(nodeId.Value, nodesByAspect[aspect])
+							: string.Empty);
+					}
+
+					var title = _activeAspects.Select(aspect => aspectValues[aspect])
+						.FirstOrDefault(value => value.Length > 0) ?? entity.Id.ToString();
+
+					return new ProjectExplorerRow(
+						entity.Id,
+						title,
+						readSymbols: () => ReadSymbols(entity.Id, sheetId))
+					{
+						AspectValues = aspectValues,
+						Status = entity.IsMarkedForDeletion ? "Marked for deletion" : string.Empty
+					};
+				})
+				.ToArray();
 		}
 
 		/// <summary>

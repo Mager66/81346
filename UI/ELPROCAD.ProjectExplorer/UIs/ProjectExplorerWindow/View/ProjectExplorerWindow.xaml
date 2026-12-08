@@ -107,9 +107,14 @@
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
                           SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
-                          IsSynchronizedWithCurrentItem="False">
+                          IsSynchronizedWithCurrentItem="False"
+                          DataContextChanged="OnProjectDataContextChanged">
 
                     <DataGrid.Columns>
+                        <DataGridTextColumn Header="Status"
+                                            Binding="{Binding Status}"
+                                            SortMemberPath="Status"/>
+
                         <DataGridTextColumn Header="Name / designation"
                                             Binding="{Binding Title}"
                                             SortMemberPath="Title"

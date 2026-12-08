@@ -18,6 +18,10 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 
 		public string Description { get; }
 
+		public IReadOnlyDictionary<string, string> AspectValues { get; set; } = new Dictionary<string, string>();
+
+		public string Status { get; set; } = string.Empty;
+
 		public ProjectExplorerRow(Guid entityId, string title, string description = "", Func<IReadOnlyList<ProjectExplorerSymbol>>? readSymbols = null)
 		{
 			if (entityId == Guid.Empty)

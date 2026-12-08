@@ -84,11 +84,12 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				if (!FailedBlocks.Add(blockId))
 					return;
 
-				var designation = Designations.TryGetValue(blockId, out var value)
-					? value
-					: "<missing>";
+				var text = Designations.TryGetValue(blockId, out var desdignation)
+					&& !string.IsNullOrWhiteSpace(desdignation)
+					? $"{desdignation}:{message}"
+					: message;
 
-				Errors.Add((blockId, $"{designation}: {message}"));
+				Errors.Add((blockId, $"{text}: {message}"));
 			}
 		}
 

@@ -115,22 +115,6 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				if (designationAttribute == null || string.IsNullOrWhiteSpace(designationAttribute.Value))
 					throw new InvalidOperationException($"Contact reference attribute '{designationTag}' requires a value.");
 			}
-			else
-			{
-				// The symbol must define the configured tags. Optional values may be empty.
-				var symbolTags = new HashSet<string>(attributes.Select(attribute => attribute.Tag), StringComparer.OrdinalIgnoreCase);
-
-				var missingTags = _extractionProfile.AspectRules
-					.SelectMany(rule => rule.Sources)
-					.Where(source => source.Scope == APP.Core.Readers.Model.ExtractionSourceScope.Symbol)
-					.Select(source => _extractionProfile.AttributeMappings[source.Role])
-					.Distinct(StringComparer.OrdinalIgnoreCase)
-					.Where(tag => !symbolTags.Contains(tag))
-					.ToArray();
-
-				if (missingTags.Length > 0)
-					throw new InvalidOperationException($"The symbol is missing configured attributes: {string.Join(", ", missingTags)}.");
-			}
 
 			var extraction = _objektExtractor.Extract(attributes, enclosingWhiteboxes);
 
@@ -166,6 +150,9 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			item.RegisteredLink = registered;
 
 			item.LinkedObjectId = ResolveInitialObjectLink(item, registered, xdataId);
+
+			if (!item.IsMember)
+				ReadOriginalAspectPaths(item, context);
 
 			if(item.LinkedObjectId is Guid objectId)
 			{
@@ -228,21 +215,29 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			return registered?.EngineeringObjectId;
 		}
 
-		private void ReadOriginalLocation(ImportBlock item, ImportContext context)
+		/// <summary>
+		/// Captures the linked object's assigned aspect paths before import changes them.
+		/// </summary>
+		private void ReadOriginalAspectPaths(ImportBlock item, ImportContext context)
 		{
 			if (!item.LinkedObjectId.HasValue)
 				return;
 
 			var entity = _mdbx.EngineeringObject.GetById(item.LinkedObjectId.Value)
 				?? throw new InvalidOperationException("The linked engineering object no longer exists.");
-			var location = GetRepresentedLocation(entity, context.ProjectId);
 
-			if (!context.OriginalPaths.TryGetValue(location.Id, out var originalPath))
-				throw new InvalidOperationException(
-					"The object's location was not found in the project snapshot.");
+			EnsureObjectIsActive(entity);
 
-			item.SourceLocationId = location.Id;
-			item.OriginalLevels = originalPath;
+			if (entity.ProjectId != context.ProjectId)
+				throw new InvalidOperationException("The engineering object belongs to another project.");
+
+			foreach (var store in context.AspectStores)
+			{
+				item.OriginalAspectPaths[store.Key] = ReadAssignedAspectPath(
+					entity,
+					store.Value,
+					context.OriginalAspectPaths[store.Key]);
+			}
 		}
 
 		/// <summary>

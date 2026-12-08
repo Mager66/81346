@@ -111,39 +111,39 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 				try
 				{
-					var changed = group.FirstOrDefault(item => !SamePath(item.RequestedLevels, item.OriginalLevels));
+					//var changed = group.FirstOrDefault(item => !SamePath(item.RequestedLevels, item.OriginalLevels));
 
 					var changesByAspect = group
-						.SelectMany(item => item.Aspects
-						.Where(aspect => aspect.Levels.Count > 0 &&
-						(!item.OriginalAspectPaths.TryGetValue(aspect.Kind, out var original) ||
-						!SamePath(aspect.Levels, original))))
+						.SelectMany(item => item.Aspects.Where(aspect =>
+								item.OriginalAspectPaths.TryGetValue(aspect.Kind, out var original)
+							? !SamePath(aspect.Levels, original)
+							: aspect.Levels.Count > 0))
 						.GroupBy(aspect => aspect.Kind);
 
-					foreach (var changes in changesByAspect)
-					{
-						var kind = changes.Key;
-						var requested = changes.First().Levels;
+					var targetPaths = new Dictionary<AspectKind, IReadOnlyList<string>>();
 
-						if (changes.Any(aspect => !SamePath(aspect.Levels, requested)))
+					foreach (var aspectChanges in changesByAspect)
+					{
+						var kind = aspectChanges.Key;
+						var requested = aspectChanges.First().Levels;
+
+						if (aspectChanges.Any(aspect => !SamePath(aspect.Levels, requested)))
 							throw new InvalidOperationException($"Main symbols request different {kind} paths for the same object.");
 
 						var store = context.AspectStores[kind];
-						var target = RebaseAspectPath(requested, originalPaths: context.OriginalAspectPaths[kind], currentPaths: store.ReadPaths(context.ProjectId));
+						var targetLevels = RebaseAspectPath(
+							requested, 
+							originalPaths: context.OriginalAspectPaths[kind], 
+							currentPaths: store.ReadPaths(context.ProjectId));
 
-						var validation = store.UpdateLinkedPath(group.Key, context.ProjectId, target);
-
-						if (!validation.IsValid)
-							throw new InvalidOperationException(string.Join(
-								Environment.NewLine,
-								validation.Errors.Select(error => error.ErrorMessage).Distinct()));
+						targetPaths.Add(aspectChanges.Key, targetLevels);
 					}
 
-					foreach (var item in group)
-					{
-						context.ResolvedObjects[item.Block.ObjectId] =
-							item.LinkedObjectId!.Value;
-					}
+					if (targetPaths.Count > 0)
+						UpdateLinkedAspects(group.Key, context, targetPaths);	
+
+					if (group.Any(item => context.FailedBlocks.Contains(item.Block.ObjectId)))
+						continue;
 				}
 				catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
 				{

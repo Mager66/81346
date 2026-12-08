@@ -85,7 +85,11 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			var result = _create.New(
 				input,
 				item => _validator.Validate(item),
-				CopyObject,
+				(unitOfWork, source, target) =>
+				{
+					CopyObject(unitOfWork, source, target);
+					SetInitialAspectRepresentations(unitOfWork, target);
+				},
 				ValidateReferences);
 
 			return (result.Value, result.Validation);
@@ -98,7 +102,11 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			var result = _update.Save(
 				input,
 				item => _validator.Validate(item),
-				CopyObject,
+				(unitOfWork, source, target) =>
+				{
+					ClearPreviousAspectRepresentations(unitOfWork, target, source);
+					CopyObject(unitOfWork, source, target);
+				},
 				(unitOfWork, existing) =>
 				{
 					if (existing.IsMarkedForDeletion)
@@ -206,6 +214,85 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX.Objects
 			target.FunctionId = source.FunctionId;
 			target.ProductId = source.ProductId;
 		}
+
+		/// <summary>
+		/// Releases the object's representation of aspect nodes it is leaving.
+		/// </summary>
+		private static void ClearPreviousAspectRepresentations(UnitOfWork uow, EngineeringObject existing, EngineeringObject updated)
+		{
+			ClearPreviousRepresentation<Location>(
+				uow, existing, existing.LocationId, updated.LocationId);
+			ClearPreviousRepresentation<Function>(
+				uow, existing, existing.FunctionId, updated.FunctionId);
+			ClearPreviousRepresentation<Product>(
+				uow, existing, existing.ProductId, updated.ProductId);
+			ClearPreviousRepresentation<PowerFunction>(
+				uow, existing, existing.PowerFunctionId, updated.PowerFunctionId);
+			ClearPreviousRepresentation<ControlFunction>(
+				uow, existing, existing.ControlFunctionId, updated.ControlFunctionId);
+			ClearPreviousRepresentation<TopographicStructure>(
+				uow, existing, existing.TopographicStructureId, updated.TopographicStructureId);
+		}
+
+		private static void ClearPreviousRepresentation<TNode>(UnitOfWork uow, EngineeringObject existing, Guid? previousNodeId, Guid? nextNodeId)
+			where TNode : AspectNode
+		{
+			if (previousNodeId == nextNodeId)
+				return;
+
+			// The object is receiving its first node for this aspect.
+			if (!previousNodeId.HasValue)
+			{
+				SetRepresentationIfVacant<TNode>(uow, existing, nextNodeId);
+				return;
+			}
+
+			var previousNode = uow.GetObjectByKey<TNode>(previousNodeId.Value);
+
+			if (previousNode == null ||
+				previousNode.ProjectId != existing.ProjectId ||
+				previousNode.RepresentedByObjectId != existing.Id)
+			{
+				return;
+			}
+
+			previousNode.RepresentedByObjectId = null;
+			uow.Save(previousNode);
+
+			SetRepresentationIfVacant<TNode>(uow, existing, nextNodeId);
+		}
+
+		private static void SetRepresentationIfVacant<TNode>(UnitOfWork unitOfWork, EngineeringObject entity, Guid? nodeId)
+			where TNode : AspectNode
+		{
+			if (!nodeId.HasValue)
+				return;
+
+			var node = unitOfWork.GetObjectByKey<TNode>(nodeId.Value);
+
+			if (node == null ||
+				node.ProjectId != entity.ProjectId ||
+				node.RepresentedByObjectId.HasValue)
+			{
+				return;
+			}
+
+			node.RepresentedByObjectId = entity.Id;
+			unitOfWork.Save(node);
+		}
+
+		/// <summary>
+		/// Registers a new object as the representative of its vacant aspect nodes.
+		/// </summary>
+		private static void SetInitialAspectRepresentations(UnitOfWork unitOfWork, EngineeringObject entity)
+		{
+			SetRepresentationIfVacant<Location>(unitOfWork, entity, entity.LocationId);
+			SetRepresentationIfVacant<Function>(unitOfWork, entity, entity.FunctionId);
+			SetRepresentationIfVacant<Product>(unitOfWork, entity, entity.ProductId);
+			SetRepresentationIfVacant<PowerFunction>(unitOfWork, entity, entity.PowerFunctionId);
+			SetRepresentationIfVacant<ControlFunction>(unitOfWork, entity, entity.ControlFunctionId);
+			SetRepresentationIfVacant<TopographicStructure>(unitOfWork, entity, entity.TopographicStructureId);
+		}		
 
 		private static EngineeringObject Snapshot(IEngineeringObject entity)
 		{

@@ -4,6 +4,8 @@ using ELPROCAD.CAD.Library.Analysis.Terminals;
 using ELPROCAD.CAD.Library.Analysis.TitleBlocks;
 using ELPROCAD.CAD.Library.BlockDefinitions;
 using ELPROCAD.CAD.Library.CadEntity;
+using System.Collections.Generic;
+
 
 
 #if BRX_APP
@@ -54,11 +56,14 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 			if (titleBlock == null)
 				throw new ArgumentNullException(nameof(titleBlock));
 
+			List<(AcDb.ObjectId BlockId, string Message)> entityReadErrors = new();
+
 			var entities = entityReader.Read(
 				transaction,
 				spaceId,
 				titleBlock,
-				whiteboxAnchorBlockName);
+				whiteboxAnchorBlockName,
+				(blockId, message) => entityReadErrors.Add((blockId, message)));
 
 			var grid = new SheetGridReader().Read(
 				transaction,
@@ -111,7 +116,7 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 					junction,
 					polylines));
 			}
-
+			
 			var networks = networkBuilder.Build(
 				polylines,
 				terminalConnections,
@@ -122,7 +127,8 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 				blocks,
 				polylines,
 				networks,
-				whiteBoxesByBlock)
+				whiteBoxesByBlock,
+				entityReadErrors)
 			{ Grid = grid };
 		}
 

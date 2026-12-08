@@ -1,4 +1,5 @@
-﻿using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
+﻿using ELPROCAD.CAD.Library.Analysis.Extraction;
+using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using FluentValidation.Results;
 
 #if ARX_APP
@@ -112,38 +113,40 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		}
 
 		/// <summary>
-		/// Applies a requested location path while preserving object identity.
+		/// Reassigns an existing object's aspect memberships in one object update.
 		/// </summary>
-		private (ILocation? Value, ValidationResult Validation) UpdateLinkedLocation(
-			Guid objectId,
-			Guid projectId,
-			IReadOnlyList<string> targetLevels)
+		private void UpdateLinkedAspects(Guid objectId,	ImportContext context,
+			IReadOnlyDictionary<AspectKind, IReadOnlyList<string>> targetPaths)
 		{
-			var entity = _mdbx.EngineeringObject.GetById(objectId);
+			var entity = _mdbx.EngineeringObject.GetById(objectId)
+				?? throw new InvalidOperationException("The linked engineering object no longer exists.");
 
-			if (entity == null)
+			EnsureObjectIsActive(entity);
+
+			if (entity.ProjectId != context.ProjectId)
+				throw new InvalidOperationException("The engineering object belongs to another project.");
+
+			var changed = false;
+
+			foreach (var target in targetPaths)
 			{
-				return (null, new ValidationResult(new[]
-				{
-			new ValidationFailure(
-				nameof(objectId),
-				"The engineering object referenced by XData no longer exists.")
-		}));
+				if (!context.AspectStores.TryGetValue(target.Key, out var store))
+					throw new InvalidOperationException($"Aspect '{target.Key}' has no registered store.");
+
+				Guid? targetNodeId = target.Value.Count == 0
+					? null
+					: store.ResolveOrCreateNodeId(context.ProjectId, target.Value);
+
+				if (store.GetNodeId(entity) == targetNodeId)
+					continue;
+
+				// Change the object's membership without moving the shared node.
+				store.AssignNodeId(entity, targetNodeId);
+				changed = true;
 			}
 
-			if (entity.ProjectId != projectId)
-			{
-				return (null, new ValidationResult(new[]
-				{
-			new ValidationFailure(
-				nameof(entity.ProjectId),
-				"The engineering object belongs to another project.")
-		}));
-			}
-
-			var location = GetRepresentedLocation(entity, projectId);
-
-			return _mdbx.Location.ChangePath(location, targetLevels);
+			if (changed)
+				Require(_mdbx.EngineeringObject.Update(entity));
 		}
 	}
 }

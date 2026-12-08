@@ -1,8 +1,10 @@
 ﻿using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.ProjectExplorer.Services;
 using ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.View
 {
@@ -11,6 +13,8 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.View
 	/// </summary>
 	public partial class ProjectExplorerWindow : Window
 	{
+		private readonly List<DataGridColumn> _aspectColumns = new();
+
 		public ProjectExplorerWindow()
 		{
 			InitializeComponent();
@@ -28,14 +32,31 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.View
 			viewModel.SelectedNode = e.NewValue as ProjectTreeNodeViewModel;
         }
 
-		/// <summary>
-		/// Loads a fresh project snapshot into the window.
-		/// Must be called on the window's UI thread.
-		/// </summary>
-		public void Load(IMdbxRepository mdbx, Guid projectId)
+		private void OnProjectDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
 		{
-			var reader = new ProjectExplorerReader(mdbx, projectId);
-			DataContext = reader.CreateViewModel();
-		}
-	}
+			var grid = (DataGrid)sender;
+
+			foreach(var column in _aspectColumns) 
+				grid.Columns.Remove(column);
+
+			_aspectColumns.Clear();
+
+			if (e.NewValue is not ProjectExplorerViewModel viewModel)
+				return;
+
+			foreach(var aspect in viewModel.ActiveAspects)
+			{
+				var path = $"AspectValues[{aspect}]";
+				var column = new DataGridTextColumn
+				{
+					Header = aspect,
+					Binding = new Binding(path) { FallbackValue = string.Empty },
+					SortMemberPath = path
+				};
+
+				grid.Columns.Add(column);
+				_aspectColumns.Add(column);
+			}
+        }
+    }
 }

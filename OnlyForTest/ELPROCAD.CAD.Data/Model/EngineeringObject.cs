@@ -4,7 +4,7 @@ using System;
 namespace ELPROCAD.CAD.Data.Model
 {
 	[Persistent("Objects")]
-	public class EngineeringObject : PersistentEntity
+	public class EngineeringObject_old : PersistentEntity
 	{
 		/* Structure reference according to IEC81346
 		 * 
@@ -49,7 +49,7 @@ namespace ELPROCAD.CAD.Data.Model
 		private Location? _location;
 		private Function _function;
 
-		public EngineeringObject(Session session) : base(session) { }
+		public EngineeringObject_old(Session session) : base(session) { }
 
 		/// <summary>
 		/// According to IEC81346 = Location(tree), this should just be seen as an example though we are out for supporting "any" standard so the meaning of this property can change
