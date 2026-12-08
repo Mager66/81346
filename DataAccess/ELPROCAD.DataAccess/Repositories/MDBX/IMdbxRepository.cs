@@ -1,6 +1,7 @@
 ﻿using ELPROCAD.DataAccess.Repositories.MDBX.Aspects;
 using ELPROCAD.DataAccess.Repositories.MDBX.Connections;
 using ELPROCAD.DataAccess.Repositories.MDBX.Documents;
+using ELPROCAD.DataAccess.Repositories.MDBX.Fields;
 using ELPROCAD.DataAccess.Repositories.MDBX.Objects;
 
 namespace ELPROCAD.DataAccess.Repositories.MDBX
@@ -29,5 +30,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 		ICadSymbolLinkRepository CadSymbolLink { get; }
 
 		IConnectionAnalysisRepository ConnectionAnalysis { get; }
+
+		IEngineeringObjectFieldValueRepository EngineeringObjectFieldValue { get; }
 	}
 }

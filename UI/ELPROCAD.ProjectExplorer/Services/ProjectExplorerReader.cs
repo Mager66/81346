@@ -2,6 +2,9 @@
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel;
+using System.Globalization;
+using ELPROCAD.DataAccess.Contracts.PDSX.Fields;
+using ELPROCAD.DataAccess.Repositories.PDSX;
 
 namespace ELPROCAD.ProjectExplorer.Services
 {
@@ -15,13 +18,17 @@ namespace ELPROCAD.ProjectExplorer.Services
 
 		private readonly IReadOnlyList<string> _activeAspects;
 
+		private readonly IReadOnlyList<IObjectFieldDefinition> _fieldDefinitions;
+
 		private readonly Dictionary<string, (Func<IEnumerable<IAspectNode>> ReadNodes, Func<IEngineeringObject, Guid?> GetNodeId)> _aspectReaders;
 
-		public ProjectExplorerReader(IMdbxRepository mdbx, Guid projectId, IReadOnlyList<string> activeAspects)
+		public ProjectExplorerReader(IMdbxRepository mdbx, Guid projectId, IReadOnlyList<string> activeAspects, IReadOnlyList<IObjectFieldDefinition> fieldDefinitions)
 		{
 			_mdbx = mdbx ?? throw new ArgumentNullException(nameof(mdbx));
 			if (projectId == Guid.Empty)
 				throw new ArgumentException("A project identifier is required.", nameof(projectId));
+
+			_fieldDefinitions = fieldDefinitions ?? throw new ArgumentNullException(nameof(fieldDefinitions));
 
 			_projectId = projectId;
 
@@ -50,7 +57,14 @@ namespace ELPROCAD.ProjectExplorer.Services
 		{
 			var model = new ProjectExplorerViewModel(ReadRows)
 			{
-				ActiveAspects = _activeAspects
+				ActiveAspects = _activeAspects,
+				
+				ObjectFieldColumns = _fieldDefinitions
+				.Select(field => (
+				Key: field.Id.ToString("N"),
+				Header: field.DisplayName,
+				IsDecimal: field.DataType == ObjectFieldDataType.Decimal))
+				.ToArray()
 			};
 
 			foreach (var node in ReadNodes())
@@ -129,7 +143,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 
 			ProjectTreeNodeViewModel CreateFunctionNode(IFunction function)
 			{
-				if(!visitedFunction.Add(function.Id))
+				if (!visitedFunction.Add(function.Id))
 					throw new InvalidOperationException("The function hierarchy contains a cycle or duplicate identifier.");
 
 				var node = new ProjectTreeNodeViewModel(ProjectTreeNodeKind.Function, function.Designation, function.Id);
@@ -140,10 +154,10 @@ namespace ELPROCAD.ProjectExplorer.Services
 				return node;
 			}
 
-			foreach(var function in functions.Where(x=>!x.ParentId.HasValue).OrderBy(x=>x.Designation, StringComparer.OrdinalIgnoreCase))
+			foreach (var function in functions.Where(x => !x.ParentId.HasValue).OrderBy(x => x.Designation, StringComparer.OrdinalIgnoreCase))
 				functionRoot.Children.Add(CreateFunctionNode(function));
 
-			if(visitedFunction.Count != functions.Count)
+			if (visitedFunction.Count != functions.Count)
 				throw new InvalidOperationException("Some functions cannot be reached from a root. Check for missing parents or cycles.");
 
 			#endregion Function
@@ -247,11 +261,20 @@ namespace ELPROCAD.ProjectExplorer.Services
 				return string.Join(".", parts);
 			}
 
-			return objects
+			var entities = objects
 				.Where(entity => entity.ProjectId == _projectId)
 				.GroupBy(entity => entity.Id)
 				.Select(group => group.First())
-				.Select(entity =>
+				.ToArray();
+
+			var definitionsById = _fieldDefinitions.ToDictionary(field => field.Id);
+
+			var valuesByObject = _mdbx.EngineeringObjectFieldValue
+				.GetByObjectIds(entities.Select(entity => entity.Id))
+				.Where(value => definitionsById.ContainsKey(value.FieldDefinitionId))
+				.ToLookup(value => value.EngineeringObjectId);
+
+			return entities.Select(entity =>
 				{
 					var aspectValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -272,7 +295,10 @@ namespace ELPROCAD.ProjectExplorer.Services
 						readSymbols: () => ReadSymbols(entity.Id, sheetId))
 					{
 						AspectValues = aspectValues,
-						Status = entity.IsMarkedForDeletion ? "Marked for deletion" : string.Empty
+						Status = entity.IsMarkedForDeletion ? "Marked for deletion" : string.Empty,
+						ObjectFieldValues = valuesByObject[entity.Id].ToDictionary(
+							value => value.FieldDefinitionId.ToString("N"),
+							value => FormatObjectFieldValue(definitionsById[value.FieldDefinitionId], value.Value))
 					};
 				})
 				.ToArray();
@@ -338,7 +364,7 @@ namespace ELPROCAD.ProjectExplorer.Services
 				if (!functionIds.Add(currentId))
 					throw new InvalidOperationException("The function hierarchy contains a cycle or duplicate identifier.");
 
-				foreach(var child in children[currentId])
+				foreach (var child in children[currentId])
 					pending.Push(child.Id);
 			}
 
@@ -434,6 +460,21 @@ namespace ELPROCAD.ProjectExplorer.Services
 				.ToArray();
 
 			return (terminals, references);
+		}
+
+		private static ProjectExplorerFieldValue FormatObjectFieldValue(IObjectFieldDefinition definition, string value)
+		{
+			const NumberStyles styles = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+
+			if (definition.DataType == ObjectFieldDataType.Decimal &&
+				decimal.TryParse(value, styles, CultureInfo.InvariantCulture, out var number))
+			{
+				return new ProjectExplorerFieldValue(
+					number.ToString(CultureInfo.CurrentCulture),
+					number);
+			}
+
+			return new ProjectExplorerFieldValue(value);
 		}
 	}
 }

@@ -5,6 +5,7 @@ using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Data.Analysis.Import;
 using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.DataAccess;
+using ELPROCAD.DataAccess.Contracts.PDSX.Fields;
 using ELPROCAD.DataAccess.Contracts.PDSX.Settings;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
@@ -101,6 +102,24 @@ namespace ELPROCAD.CAD.Data.Analysis
 						"Aspects displayed in ProjectExplorer");
 
 					if(!result.Validation.IsValid && repository.ProjectSettings.GetByKey(projectId, aspectsKey) == null)
+						throw new InvalidOperationException(string.Join(
+							Environment.NewLine,
+							result.Validation.Errors.Select(error => error.ErrorMessage)));
+				}
+
+				// TODO Here is the fake field associations made for tests
+				EnsureField("Description", "Beskrivning", ObjectFieldDataType.Text, "TX_1");
+				EnsureField("MotorPower", "Motoreffekt", ObjectFieldDataType.Decimal, "TX_2");
+				
+				void EnsureField(string key, string displayName, ObjectFieldDataType dataType, string tag)
+				{
+					var fields = repository.ObjectFieldDefinition;
+					if (fields.GetByKey(projectId, key) != null)
+						return;
+
+					var result = fields.Create(projectId, key, displayName, dataType, tag);
+
+					if(!result.Validation.IsValid)
 						throw new InvalidOperationException(string.Join(
 							Environment.NewLine,
 							result.Validation.Errors.Select(error => error.ErrorMessage)));

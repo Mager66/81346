@@ -64,6 +64,8 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 
 		public IReadOnlyList<string> ActiveAspects { get; set; } = Array.Empty<string>();
 
+		public IReadOnlyList<(string Key, string Header, bool IsDecimal)> ObjectFieldColumns { get; set; }	= Array.Empty<(string Key, string Header, bool IsDecimal)>();
+
 		public ProjectExplorerRow? SelectedRow
 		{
 			get => _selectedRow;

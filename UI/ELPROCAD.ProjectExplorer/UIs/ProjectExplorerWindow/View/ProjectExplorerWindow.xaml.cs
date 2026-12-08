@@ -57,6 +57,22 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.View
 				grid.Columns.Add(column);
 				_aspectColumns.Add(column);
 			}
-        }
+
+			foreach (var (key, header, isDecimal) in viewModel.ObjectFieldColumns)
+			{
+				var path = $"ObjectFieldValues[{key}]";
+				var displayPath = $"{path}.DisplayText";
+
+				var column = new DataGridTextColumn
+				{
+					Header = header,
+					Binding = new Binding(displayPath) { FallbackValue = string.Empty },
+					SortMemberPath = isDecimal ? $"{path}.NumericValue" : displayPath
+				};
+
+				grid.Columns.Add(column);
+				_aspectColumns.Add(column);
+			}
+		}
     }
 }

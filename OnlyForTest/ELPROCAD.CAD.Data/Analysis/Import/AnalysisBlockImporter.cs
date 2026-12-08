@@ -68,6 +68,8 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			ImportUnlinkedMainSymbols(context);
 			ResolveMemberSymbols(context);
 
+			ImportObjectFields(context);
+
 			var finalLocations = _mdbx.Location.GetByProjectId(context.ProjectId)
 				.ToDictionary(location => location.Id);
 			var processedBlocks = UpdateCadPresentations(doc, context, finalLocations, result);

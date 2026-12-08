@@ -9,6 +9,7 @@ using ELPROCAD.DataAccess.Database.Migrations;
 using ELPROCAD.DataAccess.Models.MDBX.Aspects;
 using ELPROCAD.DataAccess.Models.MDBX.Connections;
 using ELPROCAD.DataAccess.Models.MDBX.Documents;
+using ELPROCAD.DataAccess.Models.MDBX.Fields;
 using ELPROCAD.DataAccess.Models.MDBX.Objects;
 using ELPROCAD.DataAccess.Models.MDBX.References;
 using ELPROCAD.DataAccess.Models.MDBX.Terminals;
@@ -16,18 +17,21 @@ using ELPROCAD.DataAccess.Models.PDSX.BlockGroups;
 using ELPROCAD.DataAccess.Models.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Models.PDSX.Classification;
 using ELPROCAD.DataAccess.Models.PDSX.Documents;
+using ELPROCAD.DataAccess.Models.PDSX.Fields;
 using ELPROCAD.DataAccess.Models.PDSX.ProjectData;
 using ELPROCAD.DataAccess.Models.PDSX.Settings;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.MDBX.Aspects;
 using ELPROCAD.DataAccess.Repositories.MDBX.Connections;
 using ELPROCAD.DataAccess.Repositories.MDBX.Documents;
+using ELPROCAD.DataAccess.Repositories.MDBX.Fields;
 using ELPROCAD.DataAccess.Repositories.MDBX.Objects;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using ELPROCAD.DataAccess.Repositories.PDSX.BlockGroups;
 using ELPROCAD.DataAccess.Repositories.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
 using ELPROCAD.DataAccess.Repositories.PDSX.Documents;
+using ELPROCAD.DataAccess.Repositories.PDSX.Fields;
 using ELPROCAD.DataAccess.Repositories.PDSX.ProjectData;
 using ELPROCAD.DataAccess.Repositories.PDSX.Settings;
 
@@ -51,7 +55,8 @@ namespace ELPROCAD.DataAccess
 				typeof(FileFormatProgram),
 				typeof(BlockGroup),
 				typeof(BlockNameRule),
-				typeof(ProjectSetting)
+				typeof(ProjectSetting),
+				typeof(ObjectFieldDefinition)
 			},
 			PdsxDefaults.Initialize);
 
@@ -70,7 +75,8 @@ namespace ELPROCAD.DataAccess
 				new FileFormatProgramRepository(read, create, update, delete),
 				new BlockGroupRepository(read, create, update),
 				new BlockNameRuleRepository(read, create, update),
-				new ProjectSettingsRepository(read, create, update));
+				new ProjectSettingsRepository(read, create, update),
+				new ObjectFieldDefinitionRepository(read, create, update));
 		}
 
 		public IMdbxRepository InitializeMdbx(string databasePath)
@@ -104,7 +110,8 @@ namespace ELPROCAD.DataAccess
 					typeof(ConnectionPoint),
 					typeof(ConnectionNetworkPoint),
 					typeof(ConnectionPointLink),
-					typeof(ElectricalPotential)
+					typeof(ElectricalPotential),
+					typeof(EngineeringObjectFieldValue)
 				});
 
 			var database = new DatabaseAccess(connectionString);
@@ -131,7 +138,8 @@ namespace ELPROCAD.DataAccess
 				new FunctionRepository(read, create, update, delete, new MoveFunction(database), new FunctionChangeWriter(database)),
 				new EngineeringObjectRepository(read, create, update),
 				new CadSymbolLinkRepository(read, create, update),
-				new ConnectionAnalysisRepository(database));
+				new ConnectionAnalysisRepository(database),
+				new EngineeringObjectFieldValueRepository(read, create, update, delete, database));
 		}
 
 		/// <summary>

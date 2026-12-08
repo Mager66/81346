@@ -2,6 +2,7 @@
 using ELPROCAD.DataAccess.Repositories.PDSX.BlockNames;
 using ELPROCAD.DataAccess.Repositories.PDSX.Classification;
 using ELPROCAD.DataAccess.Repositories.PDSX.Documents;
+using ELPROCAD.DataAccess.Repositories.PDSX.Fields;
 using ELPROCAD.DataAccess.Repositories.PDSX.ProjectData;
 using ELPROCAD.DataAccess.Repositories.PDSX.Settings;
 
@@ -29,5 +30,7 @@ namespace ELPROCAD.DataAccess.Repositories.PDSX
 		IBlockNameRuleRepository BlockNameRule { get; }
 
 		IProjectSettingsRepository ProjectSettings { get; }
+
+		IObjectFieldDefinitionRepository ObjectFieldDefinition { get; }
 	}
 }

@@ -1,6 +1,9 @@
-﻿using ELPROCAD.DataAccess.Repositories.MDBX.Aspects;
+﻿using ELPROCAD.DataAccess.Contracts.MDBX.Fields;
+using ELPROCAD.DataAccess.Models.MDBX.Fields;
+using ELPROCAD.DataAccess.Repositories.MDBX.Aspects;
 using ELPROCAD.DataAccess.Repositories.MDBX.Connections;
 using ELPROCAD.DataAccess.Repositories.MDBX.Documents;
+using ELPROCAD.DataAccess.Repositories.MDBX.Fields;
 using ELPROCAD.DataAccess.Repositories.MDBX.Objects;
 
 namespace ELPROCAD.DataAccess.Repositories.MDBX
@@ -17,7 +20,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 			IFunctionRepository function,
 			IEngineeringObjectRepository engineeringObject,
 			ICadSymbolLinkRepository cadSymbolLink,
-			IConnectionAnalysisRepository connectionAnalysis)
+			IConnectionAnalysisRepository connectionAnalysis,
+			IEngineeringObjectFieldValueRepository engineeringObjectFieldValue)
 		{
 			Document = document ?? throw new ArgumentNullException(nameof(document));
 			Sheet = sheet ?? throw new ArgumentNullException(nameof(sheet));
@@ -29,6 +33,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 			EngineeringObject = engineeringObject ?? throw new ArgumentNullException(nameof(engineeringObject));
 			CadSymbolLink = cadSymbolLink ?? throw new ArgumentNullException(nameof(cadSymbolLink));
 			ConnectionAnalysis = connectionAnalysis ?? throw new ArgumentNullException(nameof(connectionAnalysis));
+			EngineeringObjectFieldValue = engineeringObjectFieldValue ?? throw new ArgumentNullException(nameof(engineeringObjectFieldValue));
 		}
 
 		public IDocumentRepository Document { get; }
@@ -50,6 +55,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 		public ICadSymbolLinkRepository CadSymbolLink { get; }
 
 		public IConnectionAnalysisRepository ConnectionAnalysis { get; }
+
+		public IEngineeringObjectFieldValueRepository EngineeringObjectFieldValue { get; }
 	}
 
 }

@@ -256,7 +256,7 @@ namespace ELPROCAD.CAD.Commands.Analysis
 
 			if (_projectExplorer != null)
 			{
-				ProjectExplorerLoader.Load(_projectExplorer, mdbx, projects[0].Id, activeAspects);
+				ProjectExplorerLoader.Load(_projectExplorer, pdsx, mdbx, projects[0].Id, activeAspects);
 				_projectExplorer.Activate();
 				return;
 			}
@@ -264,7 +264,7 @@ namespace ELPROCAD.CAD.Commands.Analysis
 
 
 			var window = new ProjectExplorerWindow();
-			ProjectExplorerLoader.Load(window, mdbx, projects[0].Id, activeAspects);
+			ProjectExplorerLoader.Load(window, pdsx, mdbx, projects[0].Id, activeAspects);
 
 			window.Closed += (_, _) => _projectExplorer = null;
 

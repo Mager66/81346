@@ -74,24 +74,6 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>FILEFORMATS</TableName>
-    <IsFilter>False</IsFilter>
-    <Filter />
-    <IsScope>False</IsScope>
-    <ScopeLow />
-    <ScopeHigh />
-    <IndexName>&lt;None&gt;</IndexName>
-    <FieldsOrder>0</FieldsOrder>
-    <IsFTS>False</IsFTS>
-    <ftsField />
-    <ftsPattern />
-    <recNo>0</recNo>
-    <findExpression />
-    <evalTest />
-    <defaultSettings>0</defaultSettings>
-    <selectedTab>0</selectedTab>
-  </Table1>
-  <Table1>
     <TableName>CONNECTIONPOINTLINKS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
@@ -110,7 +92,7 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>PROJECTSETTINGS</TableName>
+    <TableName>CADREFERENCECONTACTTERMINALS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -146,7 +128,7 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CONNECTIONNETWORKS</TableName>
+    <TableName>FILEFORMATS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -182,7 +164,43 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
+    <TableName>CADSYMBOLTERMINALS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
     <TableName>CADDOCUMENTCUSTOMPROPERTIES</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>DOCUMENTS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -254,7 +272,7 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CADREFERENCECONTACTTERMINALS</TableName>
+    <TableName>PROJECTSETTINGS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -308,24 +326,6 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>FUNCTIONS</TableName>
-    <IsFilter>False</IsFilter>
-    <Filter />
-    <IsScope>False</IsScope>
-    <ScopeLow />
-    <ScopeHigh />
-    <IndexName>&lt;None&gt;</IndexName>
-    <FieldsOrder>0</FieldsOrder>
-    <IsFTS>False</IsFTS>
-    <ftsField />
-    <ftsPattern />
-    <recNo>0</recNo>
-    <findExpression />
-    <evalTest />
-    <defaultSettings>0</defaultSettings>
-    <selectedTab>0</selectedTab>
-  </Table1>
-  <Table1>
     <TableName>CADDOCUMENTSPACES</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
@@ -344,7 +344,25 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CADSYMBOLTERMINALS</TableName>
+    <TableName>FUNCTIONS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>CONNECTIONNETWORKS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>

@@ -22,6 +22,8 @@ namespace ELPROCAD.ProjectExplorer.UIs.ProjectExplorerWindow.ViewModel
 
 		public string Status { get; set; } = string.Empty;
 
+		public IReadOnlyDictionary<string, ProjectExplorerFieldValue> ObjectFieldValues { get; set; } = new Dictionary<string, ProjectExplorerFieldValue>();
+
 		public ProjectExplorerRow(Guid entityId, string title, string description = "", Func<IReadOnlyList<ProjectExplorerSymbol>>? readSymbols = null)
 		{
 			if (entityId == Guid.Empty)

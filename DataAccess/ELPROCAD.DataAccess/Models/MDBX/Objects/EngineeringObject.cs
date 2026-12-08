@@ -38,6 +38,18 @@ namespace ELPROCAD.DataAccess.Models.MDBX.Objects
 		[Indexed]
 		public Guid? ProductId { get; set; }
 
+		public string? Designation {  get; set; }
+
+		public string? Denomination {  get; set; }
+
+		public string? TX_1 {  get; set; }
+
+		public string? TX_2 { get; set; }
+
+		public string? TX_3 { get; set; }
+
+		public string? TX_4 { get; set; }
+
 		/// <summary>
 		/// Stores the deletion marker without removing the object or its relations.
 		/// </summary>

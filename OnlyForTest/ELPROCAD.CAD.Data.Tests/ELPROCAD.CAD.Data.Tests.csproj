@@ -29,5 +29,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Analysis\Identity\" />
+    <Folder Include="Classification\" />
   </ItemGroup>
 </Project>

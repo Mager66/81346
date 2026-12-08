@@ -49,22 +49,7 @@
 
 
   <ItemGroup>
-    <Compile Update="Model\EngineeringObject.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="Model\Function.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="Model\Location.cs">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Update="Model\PersistentEntity.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="Model\Project.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="Model\Sheet.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
