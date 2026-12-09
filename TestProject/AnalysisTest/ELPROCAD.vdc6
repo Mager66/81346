@@ -164,43 +164,7 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CADSYMBOLTERMINALS</TableName>
-    <IsFilter>False</IsFilter>
-    <Filter />
-    <IsScope>False</IsScope>
-    <ScopeLow />
-    <ScopeHigh />
-    <IndexName>&lt;None&gt;</IndexName>
-    <FieldsOrder>0</FieldsOrder>
-    <IsFTS>False</IsFTS>
-    <ftsField />
-    <ftsPattern />
-    <recNo>0</recNo>
-    <findExpression />
-    <evalTest />
-    <defaultSettings>0</defaultSettings>
-    <selectedTab>0</selectedTab>
-  </Table1>
-  <Table1>
     <TableName>CADDOCUMENTCUSTOMPROPERTIES</TableName>
-    <IsFilter>False</IsFilter>
-    <Filter />
-    <IsScope>False</IsScope>
-    <ScopeLow />
-    <ScopeHigh />
-    <IndexName>&lt;None&gt;</IndexName>
-    <FieldsOrder>0</FieldsOrder>
-    <IsFTS>False</IsFTS>
-    <ftsField />
-    <ftsPattern />
-    <recNo>0</recNo>
-    <findExpression />
-    <evalTest />
-    <defaultSettings>0</defaultSettings>
-    <selectedTab>0</selectedTab>
-  </Table1>
-  <Table1>
-    <TableName>DOCUMENTS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -236,6 +200,24 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
+    <TableName>ENGINEERINGOBJECTFIELDVALUES</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
     <TableName>LOCATIONS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
@@ -254,7 +236,25 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CADSYMBOLLINKS</TableName>
+    <TableName>DOCUMENTS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>PRODUCTS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>
@@ -326,24 +326,6 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
-    <TableName>CADDOCUMENTSPACES</TableName>
-    <IsFilter>False</IsFilter>
-    <Filter />
-    <IsScope>False</IsScope>
-    <ScopeLow />
-    <ScopeHigh />
-    <IndexName>&lt;None&gt;</IndexName>
-    <FieldsOrder>0</FieldsOrder>
-    <IsFTS>False</IsFTS>
-    <ftsField />
-    <ftsPattern />
-    <recNo>0</recNo>
-    <findExpression />
-    <evalTest />
-    <defaultSettings>0</defaultSettings>
-    <selectedTab>0</selectedTab>
-  </Table1>
-  <Table1>
     <TableName>FUNCTIONS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
@@ -362,7 +344,79 @@
     <selectedTab>0</selectedTab>
   </Table1>
   <Table1>
+    <TableName>CADDOCUMENTSPACES</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>OBJECTFIELDDEFINITIONS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>CADSYMBOLTERMINALS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
     <TableName>CONNECTIONNETWORKS</TableName>
+    <IsFilter>False</IsFilter>
+    <Filter />
+    <IsScope>False</IsScope>
+    <ScopeLow />
+    <ScopeHigh />
+    <IndexName>&lt;None&gt;</IndexName>
+    <FieldsOrder>0</FieldsOrder>
+    <IsFTS>False</IsFTS>
+    <ftsField />
+    <ftsPattern />
+    <recNo>0</recNo>
+    <findExpression />
+    <evalTest />
+    <defaultSettings>0</defaultSettings>
+    <selectedTab>0</selectedTab>
+  </Table1>
+  <Table1>
+    <TableName>CADSYMBOLLINKS</TableName>
     <IsFilter>False</IsFilter>
     <Filter />
     <IsScope>False</IsScope>

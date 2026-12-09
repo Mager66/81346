@@ -58,12 +58,7 @@
 
   <ItemGroup>
     <Folder Include="Analysis\Identity\" />
-  </ItemGroup>
-
-
-
-  <ItemGroup>
-    <None Include="Analysis\Import\Extract\AnalysisBlockImporter.References.cs" />
+    <Folder Include="Analysis\Import\Extract\" />
   </ItemGroup>
 
 </Project>

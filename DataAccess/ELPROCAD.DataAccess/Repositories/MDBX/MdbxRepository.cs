@@ -18,6 +18,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 			ICadDocumentCustomPropertyRepository cadDocumentCustom, 
 			ILocationRepository location,
 			IFunctionRepository function,
+			IProductRepository product,
 			IEngineeringObjectRepository engineeringObject,
 			ICadSymbolLinkRepository cadSymbolLink,
 			IConnectionAnalysisRepository connectionAnalysis,
@@ -30,6 +31,7 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 			CadDocumentCustomProperty = cadDocumentCustom ?? throw new ArgumentNullException(nameof(cadDocumentCustom));
 			Location = location ?? throw new ArgumentNullException(nameof(location));
 			Function = function ?? throw new ArgumentNullException(nameof(function));
+			Product = product ?? throw new ArgumentNullException(nameof(product));
 			EngineeringObject = engineeringObject ?? throw new ArgumentNullException(nameof(engineeringObject));
 			CadSymbolLink = cadSymbolLink ?? throw new ArgumentNullException(nameof(cadSymbolLink));
 			ConnectionAnalysis = connectionAnalysis ?? throw new ArgumentNullException(nameof(connectionAnalysis));
@@ -49,6 +51,8 @@ namespace ELPROCAD.DataAccess.Repositories.MDBX
 		public ILocationRepository Location { get; }
 
 		public IFunctionRepository Function { get; }
+
+		public IProductRepository Product { get; }
 
 		public IEngineeringObjectRepository EngineeringObject { get; }
 

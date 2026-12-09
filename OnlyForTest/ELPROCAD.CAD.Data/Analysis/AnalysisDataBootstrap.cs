@@ -98,7 +98,7 @@ namespace ELPROCAD.CAD.Data.Analysis
 					var result = repository.ProjectSettings.Create(
 						projectId,
 						aspectsKey,
-						"Location,Function",
+						"Location,Function,Product",
 						"Aspects displayed in ProjectExplorer");
 
 					if(!result.Validation.IsValid && repository.ProjectSettings.GetByKey(projectId, aspectsKey) == null)

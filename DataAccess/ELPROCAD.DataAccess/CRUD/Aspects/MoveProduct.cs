@@ -1,0 +1,257 @@
+﻿using DevExpress.Xpo;
+using DevExpress.Xpo.DB.Exceptions;
+using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
+using ELPROCAD.DataAccess.Database;
+using ELPROCAD.DataAccess.Models.MDBX.Aspects;
+using ELPROCAD.DataAccess.Validation;
+using FluentValidation.Results;
+
+namespace ELPROCAD.DataAccess.CRUD.Aspects
+{
+	internal sealed class MoveProduct
+	{
+		private readonly IDatabaseAccess _database;
+		private readonly Action? _afterStaging;
+
+		internal MoveProduct(IDatabaseAccess database, Action? afterStaging = null)
+		{
+			_database = database ?? throw new ArgumentNullException(nameof(database));
+			_afterStaging = afterStaging;
+		}
+
+		internal (Product? Value, ValidationResult Validation) Execute(IProduct product, Guid? parentId)
+		{
+			if (product == null)
+				throw new ArgumentNullException(nameof(product));
+
+			if (!product.LoadedVersion.HasValue)
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.LoadedVersion),
+					"The original version is missing. Reload the location."));
+			}
+
+			if (parentId == Guid.Empty)
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.ParentId),
+					"The parent identifier must not be empty."));
+			}
+
+			try
+			{
+				return _database.ExecuteExplicit<
+					(Product? Value, ValidationResult Validation)>(
+					uow => ExecuteMove(uow, product, parentId));
+			}
+			catch (LockingException)
+			{
+				return (null, ValidationResults.Failure(
+					string.Empty,
+					"The product or related data changed during the move. " +
+					"No changes were saved. Reload the data."));
+			}
+			catch (Exception exception)
+				when (VistaDbErrors.IsDuplicateKey(exception))
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.Designation),
+					"The move would create a duplicate designation under the target parent. " +
+					"No changes were saved."));
+			}
+		}
+
+		private (Product? Value, ValidationResult Validation) ExecuteMove(ExplicitUnitOfWork uow, IProduct product, Guid? parentId)
+		{
+			var existing = uow.GetObjectByKey<Product>(product.Id);
+			if (existing == null)
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.Id),
+					"The product no longer exists."));
+			}
+
+			if (Concurrency.GetVersion(uow, existing) != product.LoadedVersion)
+			{
+				return (null, ValidationResults.Failure(
+					string.Empty,
+					"The location has changed since it was loaded. Reload the data."));
+			}
+
+			Product? parent = null;
+
+			if (parentId.HasValue)
+			{
+				parent = uow.GetObjectByKey<Product>(parentId.Value);
+
+				if (parent == null)
+				{
+					return (null, ValidationResults.Failure(
+						nameof(product.ParentId),
+						"The parent product does not exist."));
+				}
+
+				if (parent.ProjectId != existing.ProjectId)
+				{
+					return (null, ValidationResults.Failure(
+						nameof(product.ParentId),
+						"The parent parent belongs to another project."));
+				}
+			}
+
+			// An unchanged parent does not require a database update.
+			if (existing.ParentId == parentId)
+			{
+				Concurrency.CaptureVersion(uow, existing);
+
+				return (existing, new ValidationResult());
+			}
+
+			var projectId = existing.ProjectId;
+
+			var projectProducts = new XPQuery<Product>(uow)
+				.Where(item => item.ProjectId == projectId)
+				.ToList();
+
+			var subtree = GetSubtree(existing, projectProducts);
+			var subtreeIds = new HashSet<Guid>(
+				subtree.Select(item => item.Id));
+
+			if (parentId.HasValue && subtreeIds.Contains(parentId.Value))
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.ParentId),
+					"A product cannot be moved beneath itself or one of its descendants."));
+			}
+
+			var newRootDepth = parent == null
+				? 0
+				: checked(parent.Depth + 1);
+
+			var depthDifference = checked(newRootDepth - existing.Depth);
+
+			var finalDepths = subtree.ToDictionary(
+				item => item.Id,
+				item => checked(item.Depth + depthDifference));
+
+			if (finalDepths.Values.Any(depth => depth < 0))
+			{
+				return (null, ValidationResults.Failure(
+					nameof(product.ParentId),
+					"The product hierarchy contains inconsistent depths."));
+			}
+
+			var outsideSubtree = projectProducts
+			.Where(item => !subtreeIds.Contains(item.Id))
+			.ToList();
+
+			foreach (var item in subtree)
+			{
+				// Only the subtree root receives a different parent.
+				var finalParentId = item.Id == existing.Id
+					? parentId
+					: item.ParentId;
+
+				var duplicate = outsideSubtree.Any(candidate =>
+					candidate.ParentId == finalParentId &&
+					string.Equals(
+						candidate.Designation,
+						item.Designation,
+						StringComparison.OrdinalIgnoreCase));
+
+				if (duplicate)
+				{
+					return (null, ValidationResults.Failure(
+						nameof(product.Designation),
+						$"Designation '{item.Designation}' already exists " +
+						"under the target parent."));
+				}
+			}
+
+			Product? previousParent = null;
+
+			if (existing.ParentId.HasValue)
+			{
+				previousParent = uow.GetObjectByKey<Product>(
+					existing.ParentId.Value);
+
+				if (previousParent == null ||
+					previousParent.ProjectId != existing.ProjectId)
+				{
+					return (null, ValidationResults.Failure(
+						nameof(product.ParentId),
+						"The current parent reference is invalid."));
+				}
+			}
+
+			// Temporarily move the subtree outside the valid depth range.
+			// Relative depth differences are preserved, avoiding index collisions.
+			foreach (var item in subtree)
+			{
+				if (item.Depth < 0)
+				{
+					throw new InvalidOperationException(
+						"A persisted product has a negative depth.");
+				}
+
+				item.Depth = checked(-item.Depth - 1);
+				uow.Save(item);
+			}
+
+			uow.FlushChanges();
+
+			// Test hook: failures here must roll back the first write stage.
+			_afterStaging?.Invoke();
+
+			foreach (var item in subtree)
+			{
+				item.Depth = finalDepths[item.Id];
+				uow.Save(item);
+			}
+
+			existing.ParentId = parentId;
+			uow.Save(existing);
+
+			// Changing child membership also changes the parent versions.
+			if (previousParent != null)
+				DependencyVersions.Touch(uow, new[] { previousParent });
+
+			if (parent != null)
+				DependencyVersions.Touch(uow, new[] { parent });
+
+			uow.CommitTransaction();
+
+			Concurrency.CaptureVersion(uow, existing);
+
+			return (existing, new ValidationResult());
+		}
+
+		internal static List<Product> GetSubtree(Product root, IEnumerable<Product> products)
+		{
+			var childrenByParent = products
+				.Where(item => item.ParentId.HasValue)
+				.ToLookup(item => item.ParentId!.Value);
+
+			var result = new List<Product>();
+			var visited = new HashSet<Guid>();
+			var pending = new Queue<Product>();
+
+			pending.Enqueue(root);
+
+			while (pending.Count > 0)
+			{
+				var current = pending.Dequeue();
+
+				if (!visited.Add(current.Id))				
+					throw new InvalidOperationException("The product hierarchy contains a cycle.");				
+
+				result.Add(current);
+
+				foreach (var child in childrenByParent[current.Id])
+					pending.Enqueue(child);
+			}
+
+			return result;
+		}
+	}
+}

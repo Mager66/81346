@@ -24,11 +24,11 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		private readonly IObjectExtractor _objektExtractor;
 		private readonly ExtractionProfile _extractionProfile;
 
-		// TODO: Replace legacy BET1 with DES1 when the symbols are migrated.
-		private const string LocationAttributeTag = "BET1";
-		// TODO: Load designation syntax from project configuration.
-		private const string LocationPrefix = "+";
-		private const char LevelSeparator = '.';
+		//// TODO: Replace legacy BET1 with DES1 when the symbols are migrated.
+		//private const string LocationAttributeTag = "BET1";
+		//// TODO: Load designation syntax from project configuration.
+		//private const string LocationPrefix = "+";
+		//private const char LevelSeparator = '.';
 
 		// Retained for compatibility; per-block copy state lives in ImportBlock.
 		internal Guid? CopiedObjectId { get; set; }

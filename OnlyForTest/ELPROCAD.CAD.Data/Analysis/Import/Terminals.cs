@@ -1,24 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using ELPROCAD.APP.Core.Readers.Model;
+using ELPROCAD.CAD.Data.Analysis.Import.Aspects;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
-using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
+using ELPROCAD.DataAccess.Repositories.MDBX;
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
-using AcDb = Autodesk.AutoCAD.DatabaseServices;
 #elif BRX_APP
 using AcAp = Bricscad.ApplicationServices;
-using AcDb = Teigha.DatabaseServices;
 #endif
 
 namespace ELPROCAD.CAD.Data.Analysis.Import
 {
-	public sealed partial class AnalysisBlockImporter
+	internal sealed class Terminals
 	{
-		/// <summary>Reads attribute values, including terminals without a wire or geometric definition.</summary>
-		private static IReadOnlyList<(string Tag, string Designation)> ReadTerminalAttributes(CadBlock block, bool isReferenceContact)
+		private readonly IMdbxRepository _mdbx;
+		private readonly ExtractionProfile _extractionProfile;
+		private readonly AspectAttributeSnapshot _aspectAttributeSnapshot;
+
+		internal Terminals(IMdbxRepository mdbx, ExtractionProfile extractionProfile)
+		{
+			_mdbx = mdbx ?? throw new ArgumentNullException(nameof(mdbx));
+			_extractionProfile = extractionProfile ?? throw new ArgumentNullException(nameof(extractionProfile));
+			_aspectAttributeSnapshot = new AspectAttributeSnapshot(_extractionProfile);
+		}
+
+		/// <summary>
+		/// Reads attribute values, including terminals without a wire or geometric definition.
+		/// </summary>
+		internal static IReadOnlyList<(string Tag, string Designation)> ReadTerminalAttributes(CadBlock block, bool isReferenceContact)
 		{
 			if (block.Attributes == null)
 				throw new InvalidOperationException("Block attributes have not been loaded.");
@@ -28,16 +38,22 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				isReferenceContact);
 		}
 
-		/// <summary>Rejects terminal conflicts before any location or object changes are made.</summary>
+		/// <summary>
+		/// Rejects terminal conflicts before any location or object changes are made.
+		/// </summary>
 		private void ValidateTerminalPresentations(AcAp.Document doc, ImportContext context)
 		{
 			var inputs = context.Items.ToDictionary(x => x.Block.ObjectId.ToString());
 			var presentations = new List<TerminalImportRules.Presentation>();
 			var objectIds = new HashSet<Guid>();
+
 			foreach (var item in context.Items)
 			{
 				var objectId = FindTerminalObject(item, context);
-				if (objectId.HasValue) objectIds.Add(objectId.Value);
+
+				if (objectId.HasValue)
+					objectIds.Add(objectId.Value);
+
 				presentations.Add(new TerminalImportRules.Presentation
 				{
 					Key = item.Block.ObjectId.ToString(),
@@ -61,6 +77,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				.ToList();
 
 			var storedClaims = claims.ToArray();
+
 			// Bootstrap existing registered symbols whose terminal records have not yet been imported.
 			// Only an unchanged, active presentation can establish an original claim.
 			foreach (var presentation in presentations)
@@ -71,7 +88,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 					item.RegisteredLink == null ||
 					item.RegisteredLink.IsDetached ||
 					item.OriginalXDataId != item.RegisteredLink.EngineeringObjectId ||
-					!SamePath(item.RequestedLevels, item.OriginalLevels)) 
+					!AspectPathHandler.SamePath(item.RequestedLevels, item.OriginalLevels))
 					continue;
 
 				foreach (var terminal in item.Terminals)
@@ -91,6 +108,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			var terminalErrors = TerminalImportRules.Check(presentations, claims);
 			var invalidSymbols = new HashSet<string>(terminalErrors.Select(x => x.Key));
+
 			foreach (var error in terminalErrors)
 			{
 				var item = inputs[error.Key];
@@ -114,7 +132,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		{
 			if (item.LinkedObjectId.HasValue) return item.LinkedObjectId;
 			foreach (var location in context.OriginalLocations.Values)
-				if (SamePath(item.RequestedLevels, context.OriginalPaths[location.Id]))
+				if (AspectPathHandler.SamePath(item.RequestedLevels, context.OriginalPaths[location.Id]))
 					return location.RepresentedByObjectId;
 			return null;
 		}
@@ -141,42 +159,97 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			return claims;
 		}
 
-		/// <summary>Clears only a new copy with a verified original in this analysis. Ambiguous identities remain untouched.</summary>
-		private bool ClearConfirmedCopyLink(AcAp.Document doc, ImportContext context,
-			ImportBlock copy, Guid originalLinkId, ISet<string> invalidSymbols)
+		/// <summary>
+		/// Clears a copy's inherited object ID only when its original can be verified.
+		/// </summary>
+		private bool ClearConfirmedCopyLink(AcAp.Document doc, ImportContext context, ImportBlock copy,	Guid originalLinkId, ISet<string> invalidSymbols)
 		{
-			if (copy.RegisteredLink != null || !copy.OriginalXDataId.HasValue) return false;
-			var original = context.Items.SingleOrDefault(x => x.RegisteredLink?.Id == originalLinkId);
-			if (original == null || original.RegisteredLink!.IsDetached ||
-				invalidSymbols.Contains(original.Block.ObjectId.ToString()) ||
-				original.RegisteredLink.EngineeringObjectId != copy.OriginalXDataId ||
-				original.OriginalXDataId != copy.OriginalXDataId ||
-				original.Block.ObjectId == copy.Block.ObjectId ||
-				!SamePath(original.OriginalLevels, original.RequestedLevels) ||
-				!SamePath(original.RequestedLevels, copy.RequestedLevels) ||
-				!original.Terminals.Any(x => copy.Terminals.Any(y =>
-					string.Equals(x.Designation, y.Designation, StringComparison.OrdinalIgnoreCase)))) return false;
-
-			// Recheck the live original immediately before clearing the copy's inherited identifier.
-			if (EngineeringObjectLink.Read(doc.Database, original.Block.ObjectId) != copy.OriginalXDataId)
+			if (copy.RegisteredLink != null || copy.OriginalXDataId is not Guid inheritedObjectId)
 				return false;
-			using (var transaction = doc.Database.TransactionManager.StartOpenCloseTransaction())
-			{
-				foreach (var item in new[] { original, copy })
-				{
-					var attribute = transaction.GetObject(item.Attribute.ObjectId, AcDb.OpenMode.ForRead)
-						as AcDb.AttributeReference;
 
-					if (!MatchesCapturedAspectAttributes(transaction, item)) 
-						return false;
+			var original = context.Items.SingleOrDefault(item => item.RegisteredLink?.Id == originalLinkId);
+			if (original == null)
+				return false;
+
+			// The original must have an active link and pass terminal validation.
+			var originalLink = original.RegisteredLink;
+			var originalBlockId = original.Block.ObjectId;
+
+			if (originalLink == null || originalLink.IsDetached ||
+				invalidSymbols.Contains(originalBlockId.ToString()))
+			{
+				return false;
+			}
+
+			// The original and the copy must be distinct blocks with the same object ID.
+			var copyBlockId = copy.Block.ObjectId;
+
+			if (originalBlockId == copyBlockId ||
+				originalLink.EngineeringObjectId != inheritedObjectId ||
+				original.OriginalXDataId != inheritedObjectId)
+			{
+				return false;
+			}
+
+			var originalPaths = original.Aspects.ToDictionary(aspect => aspect.Kind, aspect => aspect.Levels);
+			var copyPaths = copy.Aspects.ToDictionary(aspect => aspect.Kind, aspect => aspect.Levels);
+
+			// Both symbols must supply the same aspects and at least one non-empty path.
+			if (originalPaths.Count != copyPaths.Count ||
+				!originalPaths.Values.Any(path => path.Count > 0))
+			{
+				return false;
+			}
+
+			foreach (var aspect in originalPaths)
+			{
+				// The original must still match its stored path for this aspect.
+				if (!original.OriginalAspectPaths.TryGetValue(aspect.Key, out var storedPath) ||
+					!AspectPathHandler.SamePath(storedPath, aspect.Value))
+				{
+					return false;
+				}
+
+				// The copy must request the same complete path for this aspect.
+				if (!copyPaths.TryGetValue(aspect.Key, out var copyPath) ||
+					!AspectPathHandler.SamePath(aspect.Value, copyPath))
+				{
+					return false;
 				}
 			}
-			EngineeringObjectLink.ClearExpected(doc.Database, copy.Block.ObjectId, copy.OriginalXDataId.Value);
+
+			// The two symbols must share at least one terminal designation.
+			var sharesTerminal = original.Terminals
+				.Select(terminal => terminal.Designation)
+				.Intersect(
+					copy.Terminals.Select(terminal => terminal.Designation),
+					StringComparer.OrdinalIgnoreCase)
+				.Any();
+
+			if (!sharesTerminal)
+				return false;
+
+			// Verify the live original and both attribute snapshots before clearing XData.
+			if (EngineeringObjectLink.Read(doc.Database, originalBlockId) != inheritedObjectId)
+				return false;
+
+			using (var transaction = doc.Database.TransactionManager.StartOpenCloseTransaction())
+			{
+				if (!_aspectAttributeSnapshot.MatchesCapturedAspectAttributes(transaction, original) ||
+					!_aspectAttributeSnapshot.MatchesCapturedAspectAttributes(transaction, copy))
+				{
+					return false;
+				}
+			}
+
+			EngineeringObjectLink.ClearExpected(doc.Database, copyBlockId, inheritedObjectId);
 			return true;
 		}
 
-		/// <summary>Saves a new link and its terminal mappings in one database commit.</summary>
-		private void SaveSymbolTerminals(ImportContext context, ImportBlock item, Guid objectId, SheetAnalysisData analysis)
+		/// <summary>
+		/// Saves a new link and its terminal mappings in one database commit.
+		/// </summary>
+		internal void SaveSymbolTerminals(ImportContext context, ImportBlock item, Guid objectId, SheetAnalysisData analysis)
 		{
 			var point = item.Block.Position;
 			var grid = analysis.GetGridCoordinate(point);
@@ -187,7 +260,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 
 			Guid? destinationSheetId = null;
 
-			if(existing != null)
+			if (existing != null)
 			{
 				if (existing.EngineeringObjectId != objectId)
 					throw new InvalidOperationException("The symbol link belongs to another object.");
@@ -244,12 +317,12 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 						position,
 						destinationSheetId: destinationSheetId);
 
-				Require(result);
+				RepositoryResult.Require(result);
 				return;
 			}
 			if (existing == null)
 			{
-				Require(_mdbx.CadSymbolLink.CreateWithTerminals(context.Document.Id, context.Sheet.Id,
+				RepositoryResult.Require(_mdbx.CadSymbolLink.CreateWithTerminals(context.Document.Id, context.Sheet.Id,
 					item.Block.ObjectId.Handle.Value, objectId, item.Terminals, position));
 				return;
 			}
@@ -265,7 +338,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 				existing = _mdbx.CadSymbolLink.GetByBlock(context.Document.Id, item.Block.ObjectId.Handle.Value)
 					?? throw new InvalidOperationException("The reattached symbol link no longer exists.");
 			}
-			Require(_mdbx.CadSymbolLink.ReplaceTerminals(existing, item.Terminals, position, destinationSheetId: destinationSheetId));
+			RepositoryResult.Require(_mdbx.CadSymbolLink.ReplaceTerminals(existing, item.Terminals, position, destinationSheetId: destinationSheetId));
 		}
 	}
 }

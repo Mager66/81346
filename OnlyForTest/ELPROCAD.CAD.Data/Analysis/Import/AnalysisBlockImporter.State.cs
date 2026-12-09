@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using ELPROCAD.CAD.Data.Analysis.Import.Aspects;
 using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.Analysis.Sheets;
 using ELPROCAD.CAD.Library.CadEntity;
@@ -9,16 +6,11 @@ using ELPROCAD.DataAccess.Analysis.BlockNames;
 using ELPROCAD.DataAccess.Contracts.MDBX.Aspects;
 using ELPROCAD.DataAccess.Contracts.MDBX.Documents;
 using ELPROCAD.DataAccess.Contracts.MDBX.Objects;
-using ELPROCAD.DataAccess.Contracts.PDSX.BlockGroups;
-using ELPROCAD.DataAccess.Repositories.MDBX;
-using ELPROCAD.DataAccess.Repositories.PDSX;
-using FluentValidation.Results;
 
 #if ARX_APP
 using AcAp = Autodesk.AutoCAD.ApplicationServices;
 using AcDb = Autodesk.AutoCAD.DatabaseServices;
 #elif BRX_APP
-using AcAp = Bricscad.ApplicationServices;
 using AcDb = Teigha.DatabaseServices;
 #endif
 
