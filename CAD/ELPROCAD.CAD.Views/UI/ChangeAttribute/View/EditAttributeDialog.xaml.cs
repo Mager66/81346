@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using ELPROCAD.CAD.Views.UI.ChangeAttribute.ViewModel;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.View
 {
@@ -7,17 +9,44 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.View
 	/// </summary>
 	internal partial class EditAttributeDialog : Window, IDisposable
 	{
-		internal string LocationDesignation => LocationInput.Text.Trim();
-		internal string FunctionDesignation => FunctionInput.Text.Trim();
-		internal string ProductDesignation => ProductInput.Text.Trim();
-
-		internal EditAttributeDialog(string location, string function, string product)
+		internal EditAttributeDialog(EditAttributeViewModel vm)
 		{
 			InitializeComponent();
 
-			LocationInput.Text = location;
-			FunctionInput.Text = function;
-			ProductInput.Text = product;
+			DataContext = vm;
+
+			ContentRendered += FocusInitialField;
+		}
+
+		/// <summary>
+		/// Focus the first visible, editable field that already has a value.
+		/// </summary>
+		private void FocusInitialField(object? sender, EventArgs e)
+		{
+			ContentRendered -= FocusInitialField;
+
+			if (DataContext is not EditAttributeViewModel viewModel)
+				return;
+
+			// Find the first populated field that can receive focus.
+			foreach(var field in viewModel.Fields)
+			{
+				if (!field.IsEnabled || string.IsNullOrEmpty(field.Value))
+					continue;
+
+				if (AspectFields.ItemContainerGenerator.ContainerFromItem(field) is not ContentPresenter presenter)
+					continue;
+
+				if(presenter.ContentTemplate?.FindName("AspectRule", presenter) is not TextBox textBox)
+					continue;
+
+				if(!textBox.IsVisible || !textBox.IsEnabled || textBox.IsReadOnly || textBox.Focus())
+					continue;
+
+				// Place the caret after the text without selecting it.
+				textBox.Select(textBox.Text.Length, 0);
+				return;
+			}				
 		}
 
 		private void Accept_Click(object sender, RoutedEventArgs e) => DialogResult = true;

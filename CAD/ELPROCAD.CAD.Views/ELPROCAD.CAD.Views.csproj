@@ -32,4 +32,9 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApplicationResources\ELPROCAD.View.Resources\ELPROCAD.View.Resources.csproj" />
+    <ProjectReference Include="..\ELPROCAD.CAD.Library\ELPROCAD.CAD.Library.csproj" />
+  </ItemGroup>
+
 </Project>

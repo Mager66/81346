@@ -10,6 +10,10 @@ using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Library.Analysis.Error;
 using ELPROCAD.ProjectExplorer.Services;
 using ELPROCAD.APP.Core.AppModel.Names;
+using ELPROCAD.CAD.Data.Analysis.Import.Document;
+using ELPROCAD.CAD.Data.Analysis.Import.Reference;
+
+
 
 
 
@@ -78,14 +82,18 @@ namespace ELPROCAD.CAD.Commands.Analysis
 							: "no grid coordinate"));
 				}
 
+				
+
 				using (var scope = _serviceProvider.CreateScope())
 				{
-					var importer = scope.ServiceProvider.GetRequiredService<AnalysisBlockImporter>();
+					var importer = scope.ServiceProvider.GetRequiredService<SheetImporter>();
+
+					// The analysis result already contains the Whitebox context for this sheet.
+					// Read another sheet only when the importer needs to verify an existing link.
 					var importResult = importer.Import(
 						doc,
 						result,
-						result.WhiteBoxesByBlock,
-						sheetNo => runner.RunBySheetNo(
+						readOtherSheet: sheetNo=>runner.RunBySheetNo(
 							doc.Database,
 							sheetNo,
 							DefinitionFilePath,
@@ -212,10 +220,10 @@ namespace ELPROCAD.CAD.Commands.Analysis
 					AngularToleranceRadians,
 					profile.WhiteboxAnchorBlockName);
 
-				var importer = scope.ServiceProvider
-					.GetRequiredService<AnalysisBlockImporter>();
+				var crossReference = scope.ServiceProvider.GetRequiredService<CrossReference>();
 
-				var result = importer.UpdateReferenceContacts(doc, titleBlockId, sheetAnalysis.WhiteBoxesByBlock);
+				// Use the Whitebox context already read for the selected sheet.
+				var result = crossReference.UpdateReferenceContacts(doc, titleBlockId, sheetAnalysis.WhiteBoxesByBlock);
 
 				ed.WriteMessage(
 					$"\nReferences updated: {result.Updated}; " +

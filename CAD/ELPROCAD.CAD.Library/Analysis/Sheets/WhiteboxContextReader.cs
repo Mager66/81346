@@ -1,4 +1,7 @@
-﻿using ELPROCAD.CAD.Library.CadEntity;
+﻿using ELPROCAD.CAD.Library.Analysis.TitleBlocks;
+using ELPROCAD.CAD.Library.CadEntity;
+using Teigha.DatabaseServices;
+
 
 #if ARX_APP
 using AcDb = Autodesk.AutoCAD.DatabaseServices;
@@ -10,7 +13,7 @@ using AcGe = Teigha.Geometry;
 
 namespace ELPROCAD.CAD.Library.Analysis.Sheets
 {
-	internal static class WhiteboxContextReader
+	public static class WhiteboxContextReader
 	{
 		internal static IReadOnlyDictionary<AcDb.ObjectId,
 			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>>> Read(
@@ -88,6 +91,78 @@ namespace ELPROCAD.CAD.Library.Analysis.Sheets
 					result.Add(symbol.ObjectId, Array.AsReadOnly(enclosing.Select(box => box.Attributes).ToArray()));
 			}
 			return result;
+		}
+
+		/// <summary>
+		/// Reads the Whiteboxes enclosing the selected block's insertion point.
+		/// Returns their attributes in outer-to-inner order.
+		/// </summary>
+		public static IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> ReadForBlock(AcDb.Database database, AcDb.ObjectId blockId,	string whiteboxAnchorBlockName,	double gridTolerance)
+		{
+			using var tr = database.TransactionManager.StartOpenCloseTransaction();
+
+			var block = (AcDb.BlockReference)tr.GetObject(blockId, AcDb.OpenMode.ForRead);
+			var spaceId = block.OwnerId;
+
+			// Use the block's layer to identify its sheet in a multi-sheet drawing.
+			var titleBlockReader = new TitleBlockReader();
+			var titles = titleBlockReader.Read(tr, spaceId);
+			var title = titles.Count == 1
+				? titles[0]
+				: titles.SingleOrDefault(candidate =>
+					string.Equals(candidate.SheetLayer, block.Layer, StringComparison.OrdinalIgnoreCase));
+
+			if (title == null)
+				throw new InvalidOperationException("The selected block could not be matched to a sheet.");
+
+			var selectedTitle = titleBlockReader.ReadSelected(tr, title.ObjectId);
+
+			if (!selectedTitle.IncludesLayer(block.Layer))
+				throw new InvalidOperationException("The selected block is outside the sheet's analysis layers.");
+
+			var entities = new SheetEntityReader().Read(tr, spaceId, selectedTitle, whiteboxAnchorBlockName, (_, _) => { });
+
+			// Read attributes only for the Whitebox anchors. The selected block needs only its position.
+			var anchors = new List<CadBlock>();
+
+			foreach (var candidateId in entities.BlockIds)
+			{
+				if (tr.GetObject(candidateId, AcDb.OpenMode.ForRead) is not AcDb.BlockReference candidate)
+					continue;
+
+				var definitionId = candidate.IsDynamicBlock
+			? candidate.DynamicBlockTableRecord
+			: candidate.BlockTableRecord;
+
+				var definition = (AcDb.BlockTableRecord)tr.GetObject(definitionId, AcDb.OpenMode.ForRead);
+
+				if (!string.Equals(definition.Name, whiteboxAnchorBlockName, StringComparison.OrdinalIgnoreCase))
+					continue;
+
+				var attributes = new List<CadAttribute>();
+
+				foreach (AcDb.ObjectId attributeId in candidate.AttributeCollection)
+				{
+					if (!attributeId.IsValid || attributeId.IsErased)
+						continue;
+
+					if (tr.GetObject(attributeId, AcDb.OpenMode.ForRead) is AcDb.AttributeReference attribute)
+						attributes.Add(new CadAttribute(attributeId, candidateId, attribute.Tag, attribute.TextString));
+				}
+
+				anchors.Add(new CadBlock(candidateId, definition.Name, candidate.Position, attributes, objectType: null, terminals: null));
+			}
+
+			var selectedBlock = new CadBlock(blockId, block.Name, block.Position, Array.Empty<CadAttribute>(), objectType: null, terminals: null);
+
+			// Reuse the same containment checks and ordering as sheet analysis.
+			var contexts = Read(
+				tr, anchors, new[] { selectedBlock }, entities.PolylineIds,
+				gridTolerance, out _);
+
+			return contexts.TryGetValue(blockId, out var boxes)
+				? boxes
+				: Array.Empty<IReadOnlyList<(string Tag, string? Value)>>();
 		}
 
 		private static bool HasUpperLeftAnchor(AcDb.Polyline boundary, AcGe.Point3d anchor, double tolerance)

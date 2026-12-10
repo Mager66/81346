@@ -23,8 +23,6 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 	/// </summary>
 	internal sealed class ImportContext
 	{
-		internal
-
 		internal Guid ProjectId { get; }
 
 		internal IDocument Document { get; }

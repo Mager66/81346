@@ -5,7 +5,8 @@
     },
     "BCAD Debug": {
       "commandName": "Executable",
-      "executablePath": "C:\\Program Files\\Bricsys\\BricsCAD V23 en_US\\bricscad.exe"
+      "executablePath": "C:\\Program Files\\Bricsys\\BricsCAD V23 en_US\\bricscad.exe",
+      "commandLineArgs": "/P 81346_Test /L"
     }
   }
 }

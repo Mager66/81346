@@ -22,7 +22,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import.Aspects
 				if (!visited.Add(currentId.Value))
 					throw new InvalidOperationException($"The {typeof(T)} hierarchy contains a cycle at node '{id}'.");
 
-				if (entities.TryGetValue(currentId.Value, out var entity))
+				if (!entities.TryGetValue(currentId.Value, out var entity))
 					throw new InvalidOperationException($"The {typeof(T)} hierarchy contains a missing node {id}.");
 
 				levels.Add(entity.Designation);

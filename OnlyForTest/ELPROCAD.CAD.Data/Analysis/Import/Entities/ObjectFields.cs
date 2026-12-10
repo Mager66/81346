@@ -1,13 +1,28 @@
 ﻿using ELPROCAD.DataAccess.Contracts.PDSX.Fields;
+using ELPROCAD.DataAccess.Repositories.MDBX;
+using ELPROCAD.DataAccess.Repositories.PDSX;
 using System.Globalization;
 
 namespace ELPROCAD.CAD.Data.Analysis.Import
 {
-	public sealed partial class AnalysisBlockImporter
+	/// <summary>
+	/// Imports field values from main CAD symbols using the project mappings in PDSX.
+	/// Saves each engineering object's field changes together in MDBX.
+	/// </summary>
+	public sealed partial class ObjectFields
 	{
+		private readonly IPdsxRepository _pdsx;
+		private readonly IMdbxRepository _mdbx;
+
+		internal ObjectFields(IPdsxRepository pdsx, IMdbxRepository mdbx)
+		{
+			_pdsx = pdsx?? throw new ArgumentNullException(nameof(pdsx));
+			_mdbx = mdbx?? throw new ArgumentNullException(nameof(mdbx));
+		}
+
 		/// Imports configured CAD fields from the main symbols on the analyzed sheet.
 		/// </summary>
-		private void ImportObjectFields(ImportContext context)
+		internal void ImportObjectFields(ImportContext context)
 		{
 			var definitions = _pdsx.ObjectFieldDefinition.GetAll(context.ProjectId)
 				.Where(definition => !string.IsNullOrWhiteSpace(definition.CadAttributeTag))
@@ -98,6 +113,13 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 			return values.Values;
 		}
 
+		/// <summary>
+		/// Preserves text values and converts decimal values to invariant culture for storage.
+		/// </summary>
+		/// <returns>Null when the CAD attribute is empty or contains only whitespace.</returns>
+		/// <exception cref="InvalidOperationException">
+		/// The value is not a valid decimal or the field data type is unsupported.
+		/// </exception>
 		private static string? ReadObjectFieldValue(IObjectFieldDefinition definition, string rawValue)
 		{
 			if (string.IsNullOrWhiteSpace(rawValue))

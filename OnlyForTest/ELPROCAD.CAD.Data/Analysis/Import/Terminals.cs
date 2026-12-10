@@ -41,7 +41,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import
 		/// <summary>
 		/// Rejects terminal conflicts before any location or object changes are made.
 		/// </summary>
-		private void ValidateTerminalPresentations(AcAp.Document doc, ImportContext context)
+		internal void ValidateTerminalPresentations(AcAp.Document doc, ImportContext context)
 		{
 			var inputs = context.Items.ToDictionary(x => x.Block.ObjectId.ToString());
 			var presentations = new List<TerminalImportRules.Presentation>();

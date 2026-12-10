@@ -21,7 +21,7 @@ namespace ELPROCAD.CAD.Data.Analysis.Import.Reference
 	/// <summary>
 	/// Updates reference text for registered CAD symbols on the selected sheet.
 	/// </summary>
-	internal sealed class CrossReference
+	public sealed class CrossReference
 	{
 		private readonly IPdsxRepository _pdsx;
 		private readonly IMdbxRepository _mdbx;

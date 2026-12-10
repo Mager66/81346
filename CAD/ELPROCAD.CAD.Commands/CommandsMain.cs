@@ -13,6 +13,12 @@ using ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation;
 using ELPROCAD.APP.Core;
 using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Library.Analysis.Error;
+using Teigha.DatabaseServices;
+using System.Runtime.InteropServices;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
+
+
+
 
 
 
@@ -168,82 +174,155 @@ namespace ELPROCAD.CAD.Commands
 		[AcTrx.CommandMethod("ELP_INSERT_WHITEBOX", AcTrx.CommandFlags.Modal | AcTrx.CommandFlags.NoHistory)]
 		public static void InsertWhitebox()
 		{
-			if (_serviceProvider == null)
-				throw new InvalidOperationException("Database access has not been initialized.");
+			var services = _serviceProvider ?? throw new InvalidOperationException("Database access has not been initialized.");
 
 			var doc = AcAp.Application.DocumentManager.MdiActiveDocument;
 			if (doc == null)
 				return;
 
-			var project = _serviceProvider
-				.GetRequiredService<IPdsxRepository>()
-				.Project
-				.GetAll()
-				.SingleOrDefault();
-
 			var ed = doc.Editor;
 
-			if (project == null)
+			var pdsx = services.GetRequiredService<IPdsxRepository>();
+			var projects = pdsx.Project.GetAll();
+
+			if (projects.Count != 1)
 			{
 				ed.WriteMessage("\nExactly one project is required.");
 				return;
 			}
 
-			var setting = _serviceProvider.GetRequiredService<IPdsxRepository>()
-				.ProjectSettings
-				.GetByKey(project.Id, KnownProjectSettingsKey.UseTitleBlockForParent);
+			var setting = pdsx.ProjectSettings.GetByKey(projects[0].Id, KnownProjectSettingsKey.UseTitleBlockForParent);
 
-			if(bool.TryParse(setting?.Value, out var useTitleBlock)  && useTitleBlock)
+			if (bool.TryParse(setting?.Value, out var useTitleBlock) && useTitleBlock)
 			{
-				ed.WriteMessage(
-					"\nWhitebox insertion is disabled because " +
-					"the title block provides the parent designation.");
+				ed.WriteMessage("\nWhitebox insertion is disabled because the title block provides the parent designation.");
 				return;
 			}
-
-			var prompt = new AcEd.PromptPointOptions("\nSpecify Whitebox insertion point: ");
 
 			var firstPoint = ed.GetPoint(new AcEd.PromptPointOptions("\nSpecify Whitebox upper-left corner: "));
 			if (firstPoint.Status != AcEd.PromptStatus.OK)
 				return;
 
-			var extractionProfile = _serviceProvider.GetRequiredService<ExtractionProfile>();
-			var visibleTags = new HashSet<string>(
-				extractionProfile.PresentationAttributes,
-				StringComparer.OrdinalIgnoreCase);
+			var profile = services.GetRequiredService<ExtractionProfile>();
+			var extractor = services.GetRequiredService<IObjectExtractor>();
+			var visibleTags = new HashSet<string>(profile.PresentationAttributes, StringComparer.OrdinalIgnoreCase);
 
-			var profile = _serviceProvider.GetRequiredService<ExtractionProfile>();
 			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath, profile.WhiteboxAnchorBlockName);
-
 			var anchorId = inserter.Insert(doc, firstPoint.Value);
 
-			var boundaryId=new BoxInserter().Insert(doc, anchorId);
-			if (!boundaryId.HasValue)
+			if (anchorId.IsNull)
 				return;
 
+			AcDb.ObjectId? boundaryId = null;
 			string? groupName = null;
 			var accepted = false;
 
 			try
 			{
-				groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId.Value);
+				boundaryId = new BoxInserter().Insert(doc, anchorId);
 
-				accepted = BoxAttributeEditor.Edit(doc.Database, anchorId, visibleTags);
+				if (boundaryId.HasValue)
+				{
+					groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId.Value);
+
+					// A new anchor starts with the local attributes read by AttributeEditor.
+					accepted = AttributeEditor.Edit(
+						doc.Database,
+						anchorId,
+						visibleTags,
+						currentDesignations: null,
+						objectExtractor: extractor,
+						separator: profile.Separator);
+				}
 			}
 			finally
 			{
-				// A new box is kept only after its designations have been saved.
-				if (!accepted)
-					CadObjectGrouper.RemoveInsertedObjects(doc.Database, groupName, anchorId, boundaryId.Value);
+				if (!accepted && boundaryId.HasValue)
+				{
+					CadObjectGrouper.RemoveInsertedObjects(
+						doc.Database, groupName, anchorId, boundaryId.Value);
+				}
+				else if (!accepted)
+				{
+					// Canceling the boundary jig leaves only the newly inserted anchor.
+					using var transaction = doc.Database.TransactionManager.StartTransaction();
+					var anchor = (AcDb.BlockReference)transaction.GetObject(anchorId, AcDb.OpenMode.ForWrite);
+					anchor.Erase();
+					transaction.Commit();
+				}
 			}
 
-			if(!accepted)
+			if (!accepted)
 			{
 				ed.WriteMessage("\nBox insertion cancelled.");
 				return;
 			}
 
 			ed.WriteMessage($"\nWhitebox created and grouped as '{groupName}'.");
+		}
+
+		[AcTrx.CommandMethod("ELP_ATTEDIT", AcTrx.CommandFlags.UsePickSet)]
+		public static void ELP_LaunchAttEditDialog()
+		{
+			var doc = AcAp.Application.DocumentManager.MdiActiveDocument;
+			if (doc == null)
+				return;
+
+			var ed = doc.Editor;
+			var selection = ed.SelectImplied();
+
+			if (selection.Value == null || selection.Value.Count != 1)
+				return;
+
+			var database = doc.Database;
+			var blockId = selection.Value.GetObjectIds()[0];
+			string blockName;			
+
+			using (var tr = doc.Database.TransactionManager.StartOpenCloseTransaction())
+			{
+				if (tr.GetObject(blockId, AcDb.OpenMode.ForRead) is not AcDb.BlockReference block)
+					return;
+
+				// Use the original definition name for dynamic blocks.
+				var definitionId = block.IsDynamicBlock
+					? block.DynamicBlockTableRecord
+					: block.BlockTableRecord;
+
+				var definition = (AcDb.BlockTableRecord)tr.GetObject(
+					definitionId, AcDb.OpenMode.ForRead);
+
+				blockName = definition.Name;
+			}
+
+			if (!blockName.StartsWith("EPCB", StringComparison.OrdinalIgnoreCase))
+			{
+				// Pass the same block to the native attribute editor.
+				ed.SetImpliedSelection(new[] { blockId });
+				doc.SendStringToExecute("_.ATTEDIT ", true, false, false);
+				return;
+			}
+
+			var services= _serviceProvider ?? throw new InvalidOperationException("The ELPROCAD services have not been initialized.");
+
+			var extractionProfile = services.GetRequiredService<ExtractionProfile>();
+			var extractor = services.GetRequiredService<IObjectExtractor>();
+			var visibleTags = new HashSet<string>(
+				extractionProfile?.PresentationAttributes,
+				StringComparer.OrdinalIgnoreCase);
+
+			const double gridTolerance = 0.001;
+			
+			// Read the enclosing Whiteboxes for the preselected block.
+			var enclosingWhiteboxes = WhiteboxContextReader.ReadForBlock(
+				database,
+				blockId,
+				extractionProfile.WhiteboxAnchorBlockName,
+				gridTolerance);
+
+			var currentDesignations = AttributeEditor.ReadCurrentDesignations(database, blockId, extractor, extractionProfile.Separator, enclosingWhiteboxes);
+
+			// Open the WPF editor for the block selected by the double-click.
+			AttributeEditor.Edit(doc.Database, blockId, visibleTags, extractor, extractionProfile.Separator, currentDesignations);
 		}
 
 		#endregion

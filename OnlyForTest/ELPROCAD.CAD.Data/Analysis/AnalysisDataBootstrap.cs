@@ -1,15 +1,19 @@
-﻿using DevExpress.Xpo;
-using ELPROCAD.APP.Core.AppModel.Names;
+﻿using ELPROCAD.APP.Core.AppModel.Names;
 using ELPROCAD.APP.Core.Readers;
 using ELPROCAD.APP.Core.Readers.Model;
 using ELPROCAD.CAD.Data.Analysis.Import;
+using ELPROCAD.CAD.Data.Analysis.Import.Aspects;
+using ELPROCAD.CAD.Data.Analysis.Import.Document;
+using ELPROCAD.CAD.Data.Analysis.Import.Entities;
+using ELPROCAD.CAD.Data.Analysis.Import.InternalConnections;
+using ELPROCAD.CAD.Data.Analysis.Import.Reference;
 using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.DataAccess;
 using ELPROCAD.DataAccess.Contracts.PDSX.Fields;
-using ELPROCAD.DataAccess.Contracts.PDSX.Settings;
 using ELPROCAD.DataAccess.Repositories.MDBX;
 using ELPROCAD.DataAccess.Repositories.PDSX;
 using Microsoft.Extensions.DependencyInjection;
+
 
 namespace ELPROCAD.CAD.Data.Analysis
 {
@@ -135,11 +139,71 @@ namespace ELPROCAD.CAD.Data.Analysis
 				return initializer.InitializeMdbx(mdbxPath);
 			});
 
-			services.AddScoped<AnalysisBlockImporter>();
 			services.AddScoped<LocationTreeReader>();
 			services.AddScoped<CadSymbolLinkReconciler>(provider =>
 			new CadSymbolLinkReconciler(provider.GetRequiredService<IMdbxRepository>()));
 			services.AddObjectExtraction();
+
+			services.AddScoped<SheetImporter>(provider =>
+			{
+				var pdsx = provider.GetRequiredService<IPdsxRepository>();
+				var mdbx = provider.GetRequiredService<IMdbxRepository>();
+				var profile = provider.GetRequiredService<ExtractionProfile>();
+				var extractor = provider.GetRequiredService<IObjectExtractor>();
+				var reconciler = provider.GetRequiredService<CadSymbolLinkReconciler>();
+
+				var classifierFactory = provider.GetRequiredService<BlockClassifierFactory>();
+
+				// Share one path resolver across the aspect adapters.
+				var pathResolver = new AspectPathResolver(mdbx);
+
+				// Each aspect adapter receives its own MDBX repository.
+				var aspectStoreFactory = provider.GetRequiredService<AspectStoreFactory>();
+
+				var documents = new ExtractDocument(pdsx, mdbx, classifierFactory, aspectStoreFactory, profile);
+
+				// Use the same terminal handler for validation and symbol persistence.
+				var terminals = new Terminals(mdbx, profile);
+				var blocks = new ImportBlockReader(mdbx, profile, extractor);
+				var mainSymbols = new MainSymbols(new(mdbx));
+				var memberSymbols = new MemberSymbols(mdbx.EngineeringObject);
+				var objectFields = new ObjectFields(pdsx, mdbx);
+				var cadPresentation = new CadPresentation(mdbx, profile, terminals, reconciler);
+				var connections = new Connections(mdbx);
+
+				return new SheetImporter(
+					documents,
+					blocks,
+					terminals,
+					mainSymbols,
+					memberSymbols,
+					objectFields,
+					cadPresentation,
+					connections,
+					mdbx.EngineeringObject);
+			});
+
+			services.AddScoped<BlockClassifierFactory>(provider =>
+				new BlockClassifierFactory(provider.GetRequiredService<IPdsxRepository>()));
+
+			services.AddScoped<AspectStoreFactory>(provider =>
+			{
+				var mdbx = provider.GetRequiredService<IMdbxRepository>();
+				var pathResolver = new AspectPathResolver(mdbx);
+
+				return new AspectStoreFactory(
+					new Location(mdbx.Location, pathResolver),
+					new Function(mdbx.Function, pathResolver),
+					new Product(mdbx.Product, pathResolver));
+			});
+
+			services.AddScoped<CrossReference>(provider => new CrossReference(
+				provider.GetRequiredService<IPdsxRepository>(),
+				provider.GetRequiredService<IMdbxRepository>(),
+				provider.GetRequiredService<ExtractionProfile>(),
+				provider.GetRequiredService<BlockClassifierFactory>(),
+				provider.GetRequiredService<AspectStoreFactory>(),
+				provider.GetRequiredService<IObjectExtractor>()));
 
 			return services;
 		}
