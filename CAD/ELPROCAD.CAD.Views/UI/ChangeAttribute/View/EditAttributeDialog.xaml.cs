@@ -15,6 +15,8 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.View
 
 			DataContext = vm;
 
+			vm.CloseRequested += (_, _) => DialogResult = true;
+
 			ContentRendered += FocusInitialField;
 		}
 
@@ -48,8 +50,6 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.View
 				return;
 			}				
 		}
-
-		private void Accept_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
 		public void Dispose()
 		{

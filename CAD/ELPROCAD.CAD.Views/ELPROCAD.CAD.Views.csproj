@@ -37,4 +37,8 @@
     <ProjectReference Include="..\ELPROCAD.CAD.Library\ELPROCAD.CAD.Library.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="System.Windows" />
+  </ItemGroup>
+
 </Project>

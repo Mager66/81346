@@ -28,6 +28,23 @@ namespace ELPROCAD.View.Resources.ViewModel.Aspects
 		}
 		private bool _isEnabled = false;
 
+		/// <summary>
+		/// Gets or sets the validation error displayed next to this field.
+		/// </summary>
+		public string? ErrorMessage
+		{
+			get => _errorMessage;
+			set
+			{
+				if (_errorMessage == value)
+					return;
+
+				_errorMessage = value;
+				OnPropertyChanged(nameof(ErrorMessage));
+			}
+		}
+		private string? _errorMessage;
+
 		public bool IsChanged => !string.Equals(Value, OriginalValue, StringComparison.Ordinal);
 
 		public AspectKind Aspect { get; }

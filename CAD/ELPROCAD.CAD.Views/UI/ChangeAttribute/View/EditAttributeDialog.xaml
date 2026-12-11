@@ -13,7 +13,6 @@
         ResizeMode="NoResize"
         SizeToContent="WidthAndHeight"
         WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=LocationInput}"
         d:DataContext="{x:Static design:EditAttributeDesignModel.Instance}">
 
     
@@ -45,8 +44,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Label Content="{Binding Aspect}"
-                                   Target="{Binding ElementName=AspectValue}"
-                                   Visibility="{Binding ShowAspect, Converter={valueConvert:BoolToVisibilityConverter TrueValue=Visible, FalseValue=Collapsed}}"/>
+                                   Target="{Binding ElementName=AspectValue}"/>
 
                             <TextBox x:Name="AspectValue"
                                      HorizontalAlignment="Stretch"
@@ -54,8 +52,12 @@
                                      BorderThickness="0 0 0 1"
                                      Grid.Column="1"
                                      Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Visibility="{Binding ShowAspect, Converter={valueConvert:BoolToVisibilityConverter TrueValue=Visible, FalseValue=Collapsed}}"
                                      IsEnabled="{Binding IsEnabled}"/>
+
+                            <!-- Display the validation error next to the field that needs correction. -->
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       Foreground="Red"
+                                       TextWrapping="Wrap" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -91,7 +93,7 @@
                         IsDefault="True"
                         MinWidth="80"
                         Margin="0 0 8 0"
-                        Click="Accept_Click"/>
+                        Command="{Binding OnOkCmd}"/>
 
                 <Button Content="Cancel"
                         IsCancel="True"

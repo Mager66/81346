@@ -1,16 +1,13 @@
-﻿using ELPROCAD.CAD.Library.Analysis.Extraction;
+﻿using ELPROCAD.APP.Core.AppModel.Commands;
+using ELPROCAD.APP.Core.AppModel.Validation;
+using ELPROCAD.APP.Core.Readers.Model;
+using ELPROCAD.CAD.Library.Analysis.Extraction;
 using ELPROCAD.CAD.Library.DataType.Aspects;
+using ELPROCAD.CAD.Views.Delegates;
 using ELPROCAD.CAD.Views.UI.ChangeAttribute.View;
 using ELPROCAD.CAD.Views.UI.ChangeAttribute.ViewModel;
 using ELPROCAD.View.Resources.ViewModel.Aspects;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Controls;
-using System.Xaml.Schema;
-
+using System.Windows;
 
 #if BRX_APP
 using AcAp = Bricscad.ApplicationServices;
@@ -21,19 +18,100 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation
 {
 	public static class AttributeEditor
 	{
-		public static bool Edit(AcDb.Database db, AcDb.ObjectId anchorId, ISet<string> visibleTags, IObjectExtractor objectExtractor, string separator, AspectDesignations? currentDesignations = null)
+		public static bool Edit(
+			AcDb.Database db, 
+			AcDb.ObjectId anchorId, 
+			ISet<string> visibleTags, 
+			IObjectExtractor objectExtractor, 
+			ExtractionProfile extractionProfile, 
+			ICommandsFactory commandsFactory,			
+			IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes,
+			SaveAttributeChanges? saveChanges = null,
+			AspectDesignations? currentDesignations = null)
 		{
 			//var fields = ReadFields(db, anchorId);
 
 			// ReadCurrentDesignations uses ReadFields when no current designations were supplied.
-			var designations = currentDesignations ?? ReadCurrentDesignations(db, anchorId, objectExtractor, separator, Array.Empty<IReadOnlyList<(string tag, string? Value)>>());
+			var designations = currentDesignations ?? ReadCurrentDesignations(db, anchorId, objectExtractor, extractionProfile.Separator, Array.Empty<IReadOnlyList<(string tag, string? Value)>>());
 
-			// Build one editable field for each aspect returned by the extractor.
-			var fields = designations.Values.Select(entry =>
-				new AspectFieldViewModel(entry.Key, entry.Value, isEnabled: true));
+			// Share the same field instances between the dialog and ApplyChanges.
+			var fields = designations.Values
+				.Select(entry => new AspectFieldViewModel(entry.Key, entry.Value, isEnabled: true))
+				.ToArray();
+
+			// Capture the original local CAD values by tag.
+			var originalValues = ReadFields(db, anchorId).ToDictionary(
+				entry => entry.Key,
+				entry => entry.Value.Value,
+				StringComparer.OrdinalIgnoreCase);
+
+			bool ApplyChanges(IReadOnlyDictionary<AspectKind, string> changes)
+			{
+				var editedLocalValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+				var hasErrors = false;
+
+				foreach (var field in fields)
+				{
+					if (!changes.TryGetValue(field.Aspect, out var designation))
+						continue;
+
+					var candidates = FindLocalChanges(
+						extractionProfile, field.Aspect, designation, originalValues, enclosingWhiteboxes);
+
+					if (candidates.Count != 1)
+					{
+						field.ErrorMessage = candidates.Count == 0
+							? "The designation cannot be applied by changing one local attribute."
+							: "The designation matches more than one local attribute.";
+						hasErrors = true;
+						continue;
+					}
+
+					var candidate = candidates.Single();
+
+					if (editedLocalValues.TryGetValue(candidate.Key, out var previousValue) &&
+						!string.Equals(previousValue, candidate.Value, StringComparison.Ordinal))
+					{
+						field.ErrorMessage = "Another aspect requests a different value for the same attribute.";
+						hasErrors = true;
+						continue;
+					}
+
+					editedLocalValues[candidate.Key] = candidate.Value;
+				}
+
+				// Save only after every edited aspect resolves to a local attribute.
+				// Registered symbols use the values read back from MDBX.
+				// New anchors use the validated local values.
+				var valuesToWrite = saveChanges == null
+					? editedLocalValues
+					: saveChanges(editedLocalValues);
+
+				if (valuesToWrite == null)
+					return false;
+
+				var rawFields = ReadFields(db, anchorId);
+
+				using var transaction = db.TransactionManager.StartTransaction();
+
+				AcAp.Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+	saveChanges == null
+		? "\nELP: Writing directly to CAD. No MDBX callback was supplied."
+		: "\nELP: Writing to CAD after the MDBX callback returned values.");
+
+				foreach (var value in valuesToWrite)
+					WriteValue(transaction, rawFields[value.Key].Id, value.Value, visibleTags);
+
+				transaction.Commit();
+				return true;
+			}
 
 			// Use resolved designations when supplied, otherwise show the block's local attributes.
-			var viewModel = new EditAttributeViewModel(fields);
+			var viewModel = new EditAttributeViewModel(
+				fields, 
+				commandsFactory, 
+				validateChanges: changes => AttributeChangeValidator.Validate(extractionProfile, changes),
+				saveChanges: ApplyChanges);			
 
 			var dialog = new EditAttributeDialog(viewModel);
 
@@ -42,26 +120,6 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation
 				return false;
 			}
 
-
-			//var edited = BoxDialog.Edit(
-			//	location: currentDesignations?[AspectKind.Location] ?? fields["REF_DES_1"].Value,
-			//	function: currentDesignations?[AspectKind.Function] ?? fields["REF_DES_2"].Value,
-			//	product: currentDesignations?[AspectKind.Product] ?? fields["REF_DES_3"].Value,
-			//	window => AcAp.Application.ShowModalWindow(
-			//		AcAp.Application.MainWindow.Handle, window, true));
-
-			//if (!edited.HasValue)
-			//	return false;
-
-			//var values = edited.Value;
-
-			//using var tr = db.TransactionManager.StartTransaction();
-
-			//WriteValue(tr, fields["REF_DES_1"].Id, values.Location, visibleTags);
-			//WriteValue(tr, fields["REF_DES_2"].Id, values.Function, visibleTags);
-			//WriteValue(tr, fields["REF_DES_3"].Id, values.Product, visibleTags);
-
-			//tr.Commit();
 			return true;
 		}
 
@@ -92,6 +150,14 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation
 				aspect => string.Join(separator, aspect.Levels));
 
 			return new AspectDesignations(designations);
+		}
+
+
+		internal static IReadOnlyDictionary<AspectKind, string> GetFieldChanges(IEnumerable<AspectFieldViewModel> fields)
+		{
+			return fields
+				.Where(field => field.IsChanged)
+				.ToDictionary(field => field.Aspect, field => field.Value);
 		}
 
 		private static Dictionary<string, (AcDb.ObjectId Id, string Value)> ReadFields(AcDb.Database db, AcDb.ObjectId anchorId)
@@ -136,6 +202,91 @@ namespace ELPROCAD.CAD.Views.UI.ChangeAttribute.Implementation
 			attribute.Invisible =
 				!visibleTags.Contains(attribute.Tag) ||
 				string.IsNullOrWhiteSpace(value);
+		}
+
+		private static IReadOnlyDictionary<string, string> FindLocalChanges(ExtractionProfile profile, AspectKind aspect, string designation, IReadOnlyDictionary<string, string> originalValues, IReadOnlyList<IReadOnlyList<(string Tag, string? Value)>> enclosingWhiteboxes)
+		{
+			var candidates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+			var rule = profile.AspectRules.SingleOrDefault(rule =>
+				string.Equals(rule.Aspect, aspect.ToString(), StringComparison.OrdinalIgnoreCase));
+
+			if (rule == null)
+				return candidates;
+
+			var sources = new List<(string? LocalTag, string[] Values)>();
+
+			foreach (var source in rule.Sources)
+			{
+				var tag = profile.AttributeMappings[source.Role];
+
+				switch (source.Scope)
+				{
+					case ExtractionSourceScope.Symbol:
+						if (originalValues.TryGetValue(tag, out var rawValue))
+						{
+							sources.Add((tag, string.IsNullOrWhiteSpace(rawValue)
+								? Array.Empty<string>()
+								: new[] { rawValue.Trim() }));
+						}
+						break;
+
+					case ExtractionSourceScope.EnclosingWhiteboxes:
+						var inheritedValues = enclosingWhiteboxes
+							.SelectMany(box => box)
+							.Where(attribute => string.Equals(attribute.Tag, tag, StringComparison.OrdinalIgnoreCase))
+							.Select(attribute => attribute.Value?.Trim())
+							.OfType<string>()
+							.Where(value => value.Length > 0)
+							.ToArray();
+
+						sources.Add((null, inheritedValues));
+						break;
+				}
+			}
+
+			var separator = profile.Separator;
+
+			for (var index = 0; index < sources.Count; index++)
+			{
+				var tag = sources[index].LocalTag;
+				if (tag == null)
+					continue;
+
+				var before = sources.Take(index).SelectMany(source => source.Values).ToArray();
+				var after = sources.Skip(index + 1).SelectMany(source => source.Values).ToArray();
+
+				// An empty local value contributes no level or separator.
+				var withoutLocalValue = string.Join(separator, before.Concat(after));
+				if (string.Equals(designation, withoutLocalValue, StringComparison.Ordinal))
+				{
+					if (!string.IsNullOrWhiteSpace(originalValues[tag]))
+						candidates.Add(tag, string.Empty);
+
+					continue;
+				}
+
+				var prefix = before.Length == 0 ? string.Empty : string.Join(separator, before) + separator;
+				var suffix = after.Length == 0 ? string.Empty : separator + string.Join(separator, after);
+
+				if (designation.Length <= prefix.Length + suffix.Length ||
+					!designation.StartsWith(prefix, StringComparison.Ordinal) ||
+					!designation.EndsWith(suffix, StringComparison.Ordinal))
+				{
+					continue;
+				}
+
+				// Preserve separators within the local value.
+				var localValue = designation.Substring(
+					prefix.Length, designation.Length - prefix.Length - suffix.Length);
+
+				if (!string.IsNullOrWhiteSpace(localValue) &&
+					!string.Equals(originalValues[tag].Trim(), localValue, StringComparison.Ordinal))
+				{
+					candidates.Add(tag, localValue);
+				}
+			}
+			return candidates;
 		}
 	}
 }

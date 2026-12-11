@@ -16,6 +16,18 @@ using ELPROCAD.CAD.Library.Analysis.Error;
 using Teigha.DatabaseServices;
 using System.Runtime.InteropServices;
 using ELPROCAD.CAD.Library.Analysis.Extraction;
+using ELPROCAD.APP.Core.AppModel.Commands;
+using Bricscad.Global;
+using ELPROCAD.DataAccess.Repositories.MDBX;
+using ELPROCAD.CAD.Views.Delegates;
+using System.Text.Json;
+using ELPROCAD.CAD.Library.CadEntity;
+
+
+
+
+
+
 
 
 
@@ -181,7 +193,6 @@ namespace ELPROCAD.CAD.Commands
 				return;
 
 			var ed = doc.Editor;
-
 			var pdsx = services.GetRequiredService<IPdsxRepository>();
 			var projects = pdsx.Project.GetAll();
 
@@ -204,9 +215,6 @@ namespace ELPROCAD.CAD.Commands
 				return;
 
 			var profile = services.GetRequiredService<ExtractionProfile>();
-			var extractor = services.GetRequiredService<IObjectExtractor>();
-			var visibleTags = new HashSet<string>(profile.PresentationAttributes, StringComparer.OrdinalIgnoreCase);
-
 			var inserter = new WhiteboxBlockInserter(WhiteboxBlockPath, profile.WhiteboxAnchorBlockName);
 			var anchorId = inserter.Insert(doc, firstPoint.Value);
 
@@ -224,15 +232,7 @@ namespace ELPROCAD.CAD.Commands
 				if (boundaryId.HasValue)
 				{
 					groupName = CadObjectGrouper.Group(doc.Database, anchorId, boundaryId.Value);
-
-					// A new anchor starts with the local attributes read by AttributeEditor.
-					accepted = AttributeEditor.Edit(
-						doc.Database,
-						anchorId,
-						visibleTags,
-						currentDesignations: null,
-						objectExtractor: extractor,
-						separator: profile.Separator);
+					accepted = EditBlockAttributes(services, doc.Database, anchorId, profile);
 				}
 			}
 			finally
@@ -302,29 +302,151 @@ namespace ELPROCAD.CAD.Commands
 				return;
 			}
 
-			var services= _serviceProvider ?? throw new InvalidOperationException("The ELPROCAD services have not been initialized.");
+			var services = _serviceProvider ?? throw new InvalidOperationException("The ELPROCAD services have not been initialized.");
 
-			var extractionProfile = services.GetRequiredService<ExtractionProfile>();
-			var extractor = services.GetRequiredService<IObjectExtractor>();
-			var visibleTags = new HashSet<string>(
-				extractionProfile?.PresentationAttributes,
-				StringComparer.OrdinalIgnoreCase);
+			var pdsx = services.GetRequiredService<IPdsxRepository>();
+			var mdbx = services.GetRequiredService<IMdbxRepository>();
+			var profile = services.GetRequiredService<ExtractionProfile>();
 
-			const double gridTolerance = 0.001;
-			
-			// Read the enclosing Whiteboxes for the preselected block.
-			var enclosingWhiteboxes = WhiteboxContextReader.ReadForBlock(
-				database,
-				blockId,
-				extractionProfile.WhiteboxAnchorBlockName,
-				gridTolerance);
+			var projectId = pdsx.Project.GetAll().Single().Id;
 
-			var currentDesignations = AttributeEditor.ReadCurrentDesignations(database, blockId, extractor, extractionProfile.Separator, enclosingWhiteboxes);
+			var path = Path.GetFullPath(doc.Name);
+			var name = Path.GetFileName(path);
 
-			// Open the WPF editor for the block selected by the double-click.
-			AttributeEditor.Edit(doc.Database, blockId, visibleTags, extractor, extractionProfile.Separator, currentDesignations);
+			Guid? documentId = null;
+			var blockIdInDb = EngineeringObjectLink.Read(database, blockId);
+			if (blockIdInDb is Guid engineeringObjId)
+			{
+				var blockHandle = blockId.Handle.Value;
+
+				foreach(var link in mdbx.CadSymbolLink.GetByObjectId(engineeringObjId))
+				{
+					if (link.IsDetached || link.BlockHandle != blockHandle)
+						continue;
+
+					// A copied block can carry the original object's XData.
+					// Confirm that the link belongs to the drawing open in CAD.
+					var linkedDocument = mdbx.Document.GetById(link.DocumentId);
+
+					if (linkedDocument == null || linkedDocument.ProjectId != projectId || !string.Equals(linkedDocument.Path, path, StringComparison.OrdinalIgnoreCase))
+						continue;
+
+					documentId = link.DocumentId;
+					break;
+				}
+
+			}
+
+			if (documentId == null)
+			{
+				// Find the existing MDBX document using the same project and path as sheet import.
+				var document = mdbx.Document.GetAll().SingleOrDefault(candidate =>
+					candidate.ProjectId == projectId &&
+					string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase) &&
+					string.Equals(candidate.Path, path, StringComparison.OrdinalIgnoreCase));
+
+				if (document == null)
+				{
+					ed.WriteMessage("\nThe drawing is not registered in MDBX. Analyze the sheet first.");
+					return;
+				}
+
+				documentId = document.Id;
+			}
+
+
+			EditBlockAttributes(services, database, blockId, profile, documentId);
 		}
 
 		#endregion
+
+		/// <summary>
+		/// Opens the attribute editor with the block's current aspect designations.
+		/// </summary>
+		private static bool EditBlockAttributes(IServiceProvider services, AcDb.Database database, AcDb.ObjectId blockId, ExtractionProfile profile, Guid? documentId = null)
+		{
+			var extractor = services.GetRequiredService<IObjectExtractor>();
+			var commandsFactory = services.GetRequiredService<ICommandsFactory>();
+			var visibleTags = new HashSet<string>(
+				profile.PresentationAttributes,
+				StringComparer.OrdinalIgnoreCase);
+
+			const double gridTolerance = 0.001;
+			var enclosingWhiteboxes = WhiteboxContextReader.ReadForBlock(
+				database, blockId, profile.WhiteboxAnchorBlockName, gridTolerance);
+
+			var currentDesignations = AttributeEditor.ReadCurrentDesignations(
+				database, blockId, extractor, profile.Separator, enclosingWhiteboxes);
+
+			var mdbx = services.GetRequiredService<IMdbxRepository>();
+
+			SaveAttributeChanges saveChanges = null;
+
+			if (documentId is Guid registeredDocumentId)
+			{
+				var symbolLink = mdbx.CadSymbolLink.GetByBlock(registeredDocumentId, blockId.Handle.Value)
+				?? throw new InvalidOperationException("The block has no registered symbol link in MDBX.");
+
+
+				saveChanges = editedLocalValues =>
+				{				
+
+					if (editedLocalValues.Count == 0)
+						return editedLocalValues;
+
+					// Start with the approved MDBX snapshot and preserve all other values.
+					var storedValues = string.IsNullOrWhiteSpace(symbolLink.DesignationValuesJson)
+						? null
+						: JsonSerializer.Deserialize<Dictionary<string, string>>(symbolLink.DesignationValuesJson);
+
+					var approvedValues = storedValues == null
+						? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+						: new Dictionary<string, string>(storedValues, StringComparer.OrdinalIgnoreCase);
+
+					// Merge only the local values changed through the dialog.
+					foreach (var edit in editedLocalValues)
+						approvedValues[edit.Key] = edit.Value;
+
+					var result = mdbx.CadSymbolLink.SaveDesignationValues(symbolLink, approvedValues);
+					if (!result.IsValid)
+						return null;
+
+					// Reload the same registered symbol link after saving.
+					var savedLink = mdbx.CadSymbolLink.GetByBlock(symbolLink.DocumentId, symbolLink.BlockHandle);
+					var savedJson = savedLink?.DesignationValuesJson;
+
+					if (string.IsNullOrWhiteSpace(savedJson))
+						return null;
+
+					var savedValues = JsonSerializer.Deserialize<Dictionary<string, string>>(savedJson);
+					if (savedValues == null)
+						return null;
+
+					var persistedValues = new Dictionary<string, string>(
+						savedValues, StringComparer.OrdinalIgnoreCase);
+					var readBack = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+					// Return only the edited tags, with their values read from MDBX.
+					foreach (var edit in editedLocalValues)
+					{
+						if (!persistedValues.TryGetValue(edit.Key, out var savedValue) ||
+							!string.Equals(savedValue, edit.Value, StringComparison.Ordinal))
+						{
+							return null;
+						}
+
+						readBack.Add(edit.Key, savedValue);
+					}
+					AcAp.Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage(
+	$"\nELP: CadSymbolLink={savedLink?.Id}, DocumentId={symbolLink.DocumentId}, " +
+	$"Handle={symbolLink.BlockHandle:X}, " +
+	$"Read back: {string.Join(", ", readBack.Select(entry => $"{entry.Key}='{entry.Value}'"))}");
+					return readBack;
+				};
+			}
+
+			return AttributeEditor.Edit(
+				database, blockId, visibleTags, extractor, profile, commandsFactory,  enclosingWhiteboxes, saveChanges, currentDesignations);
+		}
 	}
 }
